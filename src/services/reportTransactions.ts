@@ -332,7 +332,7 @@ export const patchReportTransaction = async (req: Request, res: Response) => {
 export const generateConsortiumTransaction = async (req: Request, choiceIds: ReportChoiceIds, consortiumId: number | null, transaction: Transaction) => {
 
     const consortium = consortiumId ? await repository.getConsortium(consortiumId) : await Consortium.create({ consortiumTypeId: choiceIds.consortiumTypeId }, { transaction })
-    let organization = await repository.findOrganizationById(choiceIds.organizationIds[0])
+    let organization = await Organization.findByPk(choiceIds.organizationIds[0], {transaction})
     if (!organization) {
         throw new Error(`Id ${choiceIds.organizationIds[0]} invalid for organization`)
     }
