@@ -210,8 +210,8 @@ export const getReports = async (req: Request, res: Response) => {
             id: report.id,
             name: report.name,
             risk: snapshot ? snapshot.collaboration : "",
-            ownwername: snapshot ? snapshot.ownerUsername : "",
-            creatorname: snapshot ? snapshot.creatorUsername : "",
+            ownwerusername: snapshot ? snapshot.ownerUsername : "",
+            creatorusername: snapshot ? snapshot.creatorUsername : "",
             country: {
                 code: report.country?.code,
                 fi: report.country?.fi,
