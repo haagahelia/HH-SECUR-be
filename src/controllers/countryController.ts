@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import repository from "../data/repository/repository.js";
 
-
+// Fetch all countries with all attributes included
 export const getCountries = async (req: Request, res: Response) => {
 
     const countries = await repository.getCountries();
@@ -25,6 +25,7 @@ export const getCountries = async (req: Request, res: Response) => {
     });
 }
 
+// Fetch country by 3 letter country code
 export const getCountryByCode = async (req: Request, res: Response) => {
     const code = (req.params.code as string);
     const country = await repository.findCountryByCode(code);
@@ -48,6 +49,7 @@ export const getCountryByCode = async (req: Request, res: Response) => {
     });
 };
 
+// Post a new country
 export const postCountry = async (req: Request, res: Response) => {
 
     const countryAttributes = {
@@ -78,6 +80,7 @@ export const postCountry = async (req: Request, res: Response) => {
     })
 }
 
+// Patch a specific country
 export const patchCountry = async (req: Request, res: Response) => {
 
     const idRaw = (req.params.id);
@@ -129,7 +132,7 @@ export const patchCountry = async (req: Request, res: Response) => {
 }
 
 
-
+// Delete a specific country
 export const deleteCountry = async (req: Request, res: Response) => {
     const idRaw = (req.params.id);
     const id = parseInt(idRaw as string)

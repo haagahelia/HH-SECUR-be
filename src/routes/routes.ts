@@ -6,6 +6,7 @@ import { createOrganizationRoutes } from "./organizationRoutes.js";
 import { createCountryRoutes } from "./countryRoutes.js";
 import { createFormContentRoutes } from "./formContentRoutes.js";
 
+// Endpoints offered by the system, define routes related to a specific resource first and then add them here
 export const createRoutes = (app: Express) => {
     createUserRoutes(app);
     createTestRoutes(app);

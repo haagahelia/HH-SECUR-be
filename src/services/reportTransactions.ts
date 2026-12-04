@@ -9,6 +9,7 @@ import ReportSnapshot from "../data/models/ReportSnapshot";
 import Organization from "../data/models/Organization";
 import Funding from "../data/models/Funding";
 
+// Transaction for posting a report, reverted if any errors are thrown
 export const saveReportTransaction = async (req: Request, res: Response) => {
 
     return repository.sequelizeClient.transaction(async (transaction) => {
@@ -157,6 +158,7 @@ export const saveReportTransaction = async (req: Request, res: Response) => {
     });
 }
 
+// Transaction for patching a report, reverted if any errors are thrown
 export const patchReportTransaction = async (req: Request, res: Response) => {
 
     return repository.sequelizeClient.transaction(async (transaction) => {
@@ -329,6 +331,7 @@ export const patchReportTransaction = async (req: Request, res: Response) => {
     });
 }
 
+// Transaction for generating a consortium, reverted if any errors are thrown
 export const generateConsortiumTransaction = async (req: Request, choiceIds: ReportChoiceIds, consortiumId: number | null, transaction: Transaction) => {
 
     const consortium = consortiumId ? await repository.getConsortium(consortiumId) : await Consortium.create({ consortiumTypeId: choiceIds.consortiumTypeId }, { transaction })
@@ -356,6 +359,7 @@ export const generateConsortiumTransaction = async (req: Request, choiceIds: Rep
 
 }
 
+// Transaction for organization generation, reverted if any errors are thrown
 export const generateNewOrganizationsTransaction = async (req: Request, firstOnly: boolean, transaction: Transaction): Promise<Organization[] | null> => {
 
     const organizationsRaw = req.body.neworganization == null ? [] : Array.isArray(req.body.neworganization) ? req.body.neworganization : [req.body.neworganization];
@@ -395,6 +399,7 @@ export const generateNewOrganizationsTransaction = async (req: Request, firstOnl
     return organizations.length > 0 ? organizations : null;
 }
 
+// Transaction for deleting a report, reverted if any errors are thrown
 export const deleteReportByIdTransaction = async (req: Request) => {
     return repository.sequelizeClient.transaction(async (transaction) => {
         const idRaw = (req.params.id);

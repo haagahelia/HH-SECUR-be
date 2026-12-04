@@ -1,3 +1,7 @@
+/*
+Limited organizations resource for testing purposes.
+Can be removed once deprecated.
+*/
 export const organizationsLimited = [
     {
         code: "IAU-000008",

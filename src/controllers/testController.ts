@@ -1,3 +1,7 @@
+/*
+Controller for various functionalities needed during development.
+Consider retiring as functions become deprecated.
+*/
 import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import dotenv from "dotenv";

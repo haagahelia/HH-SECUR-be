@@ -7,6 +7,7 @@ type FormPageObject = {
     en: string
 }
 
+// Fetch content for front-end risk form page
 export const getFormOptions = async (req: Request, res: Response) => {
 
     const hhRoleRaw = await repository.getHHRoles();
@@ -187,6 +188,7 @@ export const getFormOptions = async (req: Request, res: Response) => {
     res.status(200).json(formQuestions)
 }
 
+// Helpoer to map questions into expected format
 const mapOptions = (optionsRaw: FormPageObject[]) => {
     return optionsRaw.map(option => {
         return {
@@ -197,6 +199,7 @@ const mapOptions = (optionsRaw: FormPageObject[]) => {
     })
 }
 
+// Fetch options for valid report statuses
 export const getReportStatusOptions = async (req: Request, res: Response) => {
     const statuses = await repository.getReportStatuses();
     if (!statuses) {

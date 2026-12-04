@@ -1,3 +1,8 @@
+/*
+Routes related to various development phase functionalities.
+Consider retiring once they become deprecated.
+*/
+
 import { Express} from "express";
 import { addDefaultAdmin, addDefaultUser, testFindCountryByCode, tokenStatus, tokenStatusAdmin } from "../controllers/testController.js";
 import { authenticate } from "../middlewares/authMiddleware.js";
