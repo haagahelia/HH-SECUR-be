@@ -120,6 +120,32 @@ export const saveReportTransaction = async (req: Request, res: Response) => {
             }
         }
 
+
+        let mainOrganizationId = null;
+        let mainOrganization;
+        let mainOrganizationChoice = req.body.mainorganization;
+        if (mainOrganizationChoice) {
+            if (typeof(mainOrganizationChoice) === 'number') {
+                mainOrganization = await Organization.findByPk(req.body.mainorganization, {transaction})
+                if (mainOrganization) {
+                    mainOrganizationId = mainOrganization.id
+                }
+            } else if (req.body.mainorganization.name && req.body.mainorganiation.countrycode) {
+                const organization = {
+                    code: null,
+                    fi: req.body.mainorganization.name,
+                    en: req.body.mainorganization.name,
+                    country_code: req.body.mainorganiation.countrycode,
+                    added_manually: true
+                }
+                mainOrganization = await repository.createOrganizationTransaction(organization, transaction);
+                mainOrganizationId = mainOrganization.id;
+            }
+        }
+
+        report.set({mainOrganizationId: mainOrganizationId})
+        report.save({transaction});
+
         const reportSnapshot = {
             reportId: reportId,
             name: name,
@@ -290,6 +316,31 @@ export const patchReportTransaction = async (req: Request, res: Response) => {
                 organizationName = req.body.organizationname;
             }
         }
+
+        let mainOrganizationId = report.mainOrganizationId;
+        let mainOrganization;
+        let mainOrganizationChoice = req.body.mainorganization;
+        if (mainOrganizationChoice) {
+            if (typeof(mainOrganizationChoice) === 'number') {
+                mainOrganization = await Organization.findByPk(mainOrganizationChoice, {transaction})
+                if (mainOrganization) {
+                    mainOrganizationId = mainOrganization.id
+                }
+            } else if (mainOrganizationChoice.name && mainOrganizationChoice.countrycode) {
+                const organization = {
+                    code: null,
+                    fi: mainOrganizationChoice.name,
+                    en: mainOrganizationChoice.name,
+                    country_code: mainOrganizationChoice.countrycode,
+                    added_manually: true
+                }
+                mainOrganization = await repository.createOrganizationTransaction(organization, transaction);
+                mainOrganizationId = mainOrganization.id;
+            }
+        }
+
+        report.set({mainOrganizationId: mainOrganizationId})
+        report.save({transaction});
 
         const reportSnapshot = {
             reportId: reportId,

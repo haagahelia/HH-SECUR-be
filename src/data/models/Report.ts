@@ -159,6 +159,14 @@ export default class Report extends Model<
     })
     declare reportStatusId: number;
 
+    @ForeignKey(() => Organization)
+    @AllowNull(true)
+    @Column({
+        type: DataType.BIGINT,
+        field: "main_organization_id",
+    })
+    declare mainOrganizationId: number | null;
+
     @CreatedAt
     declare created_at: CreationOptional<Date>;
 

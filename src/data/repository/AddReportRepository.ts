@@ -46,7 +46,8 @@ export function AddReportRepository<TBase extends Constructor<BaseRepository>>(
             organizationTypeId: number,
             personalInformationId: number,
             userId: number,
-            reportStatusId: number
+            reportStatusId: number,
+            mainOrganizationId: number | null
         }, transaction: Transaction
 
         ) {
