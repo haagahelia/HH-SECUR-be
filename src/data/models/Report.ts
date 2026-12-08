@@ -218,6 +218,9 @@ export default class Report extends Model<
     @BelongsTo(() => ReportStatus)
     declare reportStatus?: NonAttribute<ReportStatus>;
 
+    @BelongsTo(() => Organization)
+    declare mainOrganization?: NonAttribute<Organization>;
+
     @BelongsToMany(() => CollaborationType, () => ReportCollaborationType)
     declare collaborationTypes?: NonAttribute<CollaborationType[]>;
 
