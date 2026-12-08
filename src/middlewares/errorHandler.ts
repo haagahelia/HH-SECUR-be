@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { ConnectionError, DatabaseError, ValidationError } from "sequelize";
 
+// Error handler middleware that catches any errors and generates a response
 export default function errorHandler(
     error: unknown,
     req: Request,

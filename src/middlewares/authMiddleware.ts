@@ -1,3 +1,8 @@
+/*
+Auth middleware that uses JsonWebToken.
+Needs to be adjusted or replaced once a real source of users is implemented.
+*/
+
 import { Request, Response, NextFunction } from "express";
 import { verifyToken } from "../utils/jwt.js";
 import repository from "../data/repository/repository.js";

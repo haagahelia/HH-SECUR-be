@@ -3,19 +3,9 @@ import bcrypt from "bcrypt"
 import { generateToken } from "../utils/jwt.js";
 import repository from "../data/repository/repository.js";
 import { sanitizeUser } from "../utils/utils.js";
-import User from "../data/models/User.js";
-import { ValidationError } from "sequelize";
 
 
-/* 
-//const hashedPassword = await bcrypt.hash("password", 10); //Remove after user db implementation
-const hashedPassword = "$2a$10$HN7AR4scRDb2fvtUA7u2DO/C5g0MvgsZ2Q8f.Jp3ZSepfJj0OfFcu"; //password
-const hashedAdminPassword = "$2a$10$tb1ZscEiK9ODOc2FYvMHh.i0Xi4Zp4fqa8LYn8jSuFucBBjw.kRkG" //adminPassword
-
-//Remove after user db implementation
-export const tempUsers = [{ id: 123, username: "user", passwordHash: hashedPassword, email: "user@testing.com", role: "user" }, { id: 124, username: "admin", passwordHash: hashedAdminPassword, email: "admin@testing.com", role: "admin" }];
-*/
-
+// Login endpoint, returns valid JWT token on successful login
 export const login = async (req: Request, res: Response) => {
     const { username, password } = req.body;
 
@@ -25,12 +15,6 @@ export const login = async (req: Request, res: Response) => {
         });
         return;
     }
-
-    /*
-    const user = tempUsers.find( //Replace with db lookup once user in db is implemented
-        (user) => user.username === username
-    );
- */
 
     const user = await repository.findByUsername(username)
 
@@ -64,6 +48,7 @@ export const login = async (req: Request, res: Response) => {
     });
 }
 
+// Fetch all users
 export const getUsers = async (req: Request, res: Response) => {
     const users = await repository.getUsers();
     res.json({
@@ -71,6 +56,7 @@ export const getUsers = async (req: Request, res: Response) => {
     })
 }
 
+// Fetch a specific user by id
 export const getUserById = async (req: Request, res: Response) => {
     const idRaw = (req.params.id);
     const id = parseInt(idRaw as string)
@@ -93,6 +79,7 @@ export const getUserById = async (req: Request, res: Response) => {
     }
 }
 
+// Delete specific user by id
 export const deleteUserbyId = async (req: Request, res: Response) => {
     const idRaw = (req.params.id);
     const id = parseInt(idRaw as string)
@@ -115,6 +102,7 @@ export const deleteUserbyId = async (req: Request, res: Response) => {
     }
 }
 
+// Post a new user
 export const postUser = async (req: Request, res: Response) => {
     if (!req.body.password) {
         res.status(422).json({
@@ -133,7 +121,8 @@ export const postUser = async (req: Request, res: Response) => {
         user,
     })
 }
- 
+
+// Patch a specific user
 export const updateUserById = async (req: Request, res: Response) => {
     const idRaw = (req.params.id);
     const id = parseInt(idRaw as string)

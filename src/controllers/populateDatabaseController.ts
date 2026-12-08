@@ -6,6 +6,7 @@ import { organizationsLimited } from "../utils/organizationsLimited"; //Alternat
 import Duration from "../data/models/Duration";
 import { addExtraUsers } from "./testController";
 
+// Function for populating the database
 export const populateDatabase = async (req: Request, res: Response) => {
     await addHHRole();
     await addReportStatuses();
@@ -29,6 +30,7 @@ export const populateDatabase = async (req: Request, res: Response) => {
     res.status(200).json({ message: "Database populated" });
 }
 
+// Form page options for HH's role in collaboration
 export async function addHHRole() {
     const hhRoles = [
         {
@@ -60,6 +62,8 @@ export async function addHHRole() {
         }
     }
 }
+
+// Form page options for types of collaboration
 export async function addCollaborationTypes() {
     const collaborationTypes = [
         {
@@ -113,7 +117,7 @@ export async function addCollaborationTypes() {
 }
 
 
-
+// Forma page options for types of consortiums
 export async function addConsortiumTypes() {
     const consortiumTypes = [
         {
@@ -141,6 +145,7 @@ export async function addConsortiumTypes() {
     }
 }
 
+// Organizations data
 export async function addOrganizations() {
 
     for (let i = 0; i < organizations.length; i++) {
@@ -171,6 +176,7 @@ export async function addOrganizations() {
     // await addOrganizationsLimited();
 }
 
+// Limited version of adding organizations that only adds up to two per country
 export const addOrganizationsLimited = async () => {
     let limit = 0;
     let countryCode = ""
@@ -214,6 +220,7 @@ export const addOrganizationsLimited = async () => {
 
 }
 
+// Form page options for types of organizations
 export async function addOrganizationType() {
     const organizationTypes = [
         {
@@ -254,6 +261,8 @@ export async function addOrganizationType() {
         }
     }
 }
+
+// Form page options for duration choices
 export async function addDuration() {
     const durations = [
         {
@@ -291,6 +300,8 @@ export async function addDuration() {
         }
     }
 }
+
+// Form page options for history of collaboration with main partnership organization
 export async function addCollaborationHistory() {
     const collaborationHistories = [
         {
@@ -316,6 +327,8 @@ export async function addCollaborationHistory() {
         }
     }
 }
+
+// Form page options for status of written contract for collaboration
 export async function addContractInfo() {
     const contractInfos = [
         {
@@ -341,6 +354,8 @@ export async function addContractInfo() {
         }
     }
 }
+
+// Form page options for assessment of ethical risks in collaboraiton
 export async function addEthicsAssessment() {
     const ethicsAssessments = [
         {
@@ -382,6 +397,8 @@ export async function addEthicsAssessment() {
     }
 }
 
+
+// Form page options for HH's financial liability in collaboration
 export async function addLiability() {
 
     const liabilities = [
@@ -417,6 +434,7 @@ export async function addLiability() {
     }
 }
 
+// Form page options for types of funding
 export async function addFundingOption() {
     const fundingOptions = [
         {
@@ -442,6 +460,7 @@ export async function addFundingOption() {
     }
 }
 
+// Form page options for history with funding organiztaion
 export async function addFundingHistory() {
     const fundingHistory = [
         {
@@ -467,6 +486,7 @@ export async function addFundingHistory() {
     }
 }
 
+// Form page options for funding source
 export async function addFundingSource() {
     const fundingSources = [
         {
@@ -522,6 +542,7 @@ export async function addFundingSource() {
     }
 }
 
+// Form page options regarding currency exchange in funding
 export async function addFundingExchange() {
     const fundingExchanges = [
         {
@@ -552,6 +573,7 @@ export async function addFundingExchange() {
     }
 }
 
+// Form page options for assessment of use of technology or knowledge for military purposes
 export async function addDualUse() {
     const dualUses = [
         {
@@ -583,6 +605,8 @@ export async function addDualUse() {
         }
     }
 }
+
+// Form page options for transfer of personal information
 export async function addPersonalInformation() {
     const personalInformations = [
         {
@@ -615,6 +639,7 @@ export async function addPersonalInformation() {
     }
 }
 
+// Options for report statuses
 export const addReportStatuses = async () => {
     const reportStatuses = [
         {

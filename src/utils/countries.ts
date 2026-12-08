@@ -1,3 +1,4 @@
+// Country data, used by populateDatabaseController to add the data to database
 export const countries =[
 {
     en: "Afghanistan",

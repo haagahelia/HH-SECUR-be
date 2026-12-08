@@ -72,26 +72,33 @@ export type ReportChoiceIds = {
 }
 
 export const generateReport = async (req: Request, res: Response) => {
+    // Required fields check
     if (!await parseRiskPayload(req, res)) {
         return;
     }
+    // Validation of form choices
     const reportChoiceIds = await validateRiskOptions(req, res);
     if (!reportChoiceIds) {
         return;
     }
+    // Risk calculation algorithm call
     const report = await calculateRisk(req, res, reportChoiceIds);
     if (!report) {
         return;
     }
+    // Formatting request body's choices
     const reportChoices = generateReportChoices(req.body);
+    // Returning report and list of choices, nothing is saved in the database
     res.json({
         report,
         choices: reportChoices
     });
 }
 
+// Patch a specific report, same required request format as calculateRisk
 export const patchReport = async (req: Request, res: Response) => {
 
+    // Validating choices
     const reportChoiceIds: ReportChoiceIds | null = await validateRiskOptions(req, res);
     if (!reportChoiceIds) {
         res.status(422).json({
@@ -100,15 +107,19 @@ export const patchReport = async (req: Request, res: Response) => {
         return;
     }
 
+    // Calculating risk
     const reportRisks = await calculateRisk(req, res, reportChoiceIds);
     if (!reportRisks) {
         return;
     }
 
+    // Running report patch in transaction, everything reverted if it fails
     const savedReport = await patchReportTransaction(req, res);
 
+    // Generating chioces
     const reportChoices = generateReportChoices(req.body);
 
+    // Returning report risks, report and choices if report was successfully saved
     if (savedReport) {
         res.status(200).json({
             message: `Report by the id of ${savedReport.id} has been saved.`,
@@ -123,20 +134,28 @@ export const patchReport = async (req: Request, res: Response) => {
     }
 }
 
+// Post a new report, same required request format as calculateRisk
 export const saveReport = async (req: Request, res: Response) => {
 
+    // Validating form choices
     const reportChoiceIds: ReportChoiceIds | null = await validateRiskOptions(req, res);
     if (!reportChoiceIds) {
         return;
     }
 
+    // Calculating risks
     const reportRisks = await calculateRisk(req, res, reportChoiceIds);
     if (!reportRisks) {
         return;
     }
+
+    // Posting report in transaction, everything reverted if it fails
     const savedReport = await saveReportTransaction(req, res);
 
+    // Generating report choices
     const reportChoices = generateReportChoices(req.body);
+
+    // Returning the saved report if everything was successful
     if (savedReport) {
         const updatedReport = await repository.findReportById(savedReport.id);
         if (updatedReport) {
@@ -161,6 +180,7 @@ export const saveReport = async (req: Request, res: Response) => {
     }
 }
 
+// Generate consortium that consists of one or more partnership organizations
 export const generateConsortium = async (req: Request, res: Response, choiceIds: ReportChoiceIds, consortiumId: number | null) => {
 
     const consortium = consortiumId ? await repository.getConsortium(consortiumId) : await repository.createConsortium({ consortiumTypeId: choiceIds.consortiumTypeId })
@@ -193,6 +213,7 @@ export const generateConsortium = async (req: Request, res: Response, choiceIds:
 
 }
 
+// Fetch all reports
 export const getReports = async (req: Request, res: Response) => {
     const reports = await repository.getReports();
     const reportsParsed = reports.map(report => {
@@ -210,8 +231,8 @@ export const getReports = async (req: Request, res: Response) => {
             id: report.id,
             name: report.name,
             risk: snapshot ? snapshot.collaboration : "",
-            ownwername: snapshot ? snapshot.ownerUsername : "",
-            creatorname: snapshot ? snapshot.creatorUsername : "",
+            ownwerusername: snapshot ? snapshot.ownerUsername : "",
+            creatorusername: snapshot ? snapshot.creatorUsername : "",
             country: {
                 code: report.country?.code,
                 fi: report.country?.fi,
@@ -227,6 +248,7 @@ export const getReports = async (req: Request, res: Response) => {
     );
 }
 
+// Fetch a specific report
 export const getReportById = async (req: Request, res: Response) => {
 
     const idRaw = (req.params.id);
@@ -263,41 +285,18 @@ export const getReportById = async (req: Request, res: Response) => {
 
 }
 
+// Delete specific report
 export const deleteReportById = async (req: Request, res: Response) => {
+    // Calling transaction to handle the delete, transaction reverted if it fails
     const destroyed = await deleteReportByIdTransaction(req);
     if (destroyed) {
         res.json({
             message: `Report with the id ${req.params.id} has been deleted`
         })
     }
-    /*
-    const idRaw = (req.params.id);
-    const id = parseInt(idRaw as string)
-    if (Number.isNaN(id)) {
-        res.status(400).json({
-            message: `Requested id ${idRaw} is not a number`
-        })
-    } else {
-        const report = await repository.findReportById(id);
-        if (!report) {
-            res.status(404).json({
-                message: `Report by the id of ${id} does not exist`
-            })
-        } else {
-            const funding = report.funding;
-            const consortium = report.consortium;
-            await repository.deleteReportById(id);
-            await funding?.destroy();
-            await consortium?.destroy();
-            await repository.deleteUnattachedCustomOrganizations();
-            res.json({
-                message: `Report with the id ${id} has been deleted`
-            })
-        }
-    }*/
-
 }
 
+// Set status for a specific report
 export const setReportStatus = async (req: Request, res: Response) => {
     const idRaw = (req.params.id);
     const id = parseInt(idRaw as string);

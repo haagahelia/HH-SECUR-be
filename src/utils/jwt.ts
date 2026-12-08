@@ -1,3 +1,7 @@
+/*
+JsonWebToken functions for generating and parsing tokens for user authentication.
+To be replaced when real source for authentication is implemented.
+*/
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 import { NextFunction, Request, Response } from "express";

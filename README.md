@@ -542,6 +542,7 @@ Request body:
     "dualuse": "option1",
     "ethics": "option1",
     "duration": "option1",
+    "mainorganization": 123 | {"name": "Custom main organization", "countrycode": "SWE"},
     "organizationname": "Old way to name other option in organization, use neworganization instead",
     "organizationtypeother": "specify organization",
     "collaborationtypeother": "specify collaboration type",
@@ -560,6 +561,8 @@ Optional fields:
     - additionalinformation - Additional information about project
 
     - organization, neworganization - Only one if these is required
+
+    - mainorganization - Primary partnership organization for the project
 
 Conditionally required fields
 
@@ -601,6 +604,7 @@ organizationtypeother: any text #Type of organization if other is chosen for org
 collaborationother: any text #Type of collaboration of other is chosen for collaboration type
 additionalinformation: any text #Additional information about the project
 neworganization: [{"name": text, "countrycode": text}] #Array of new organizations
+mainorganization: number | {"name": text, "countrycode": text} #Primary partnerhsip organization in the project, both numbers for id or JSON for organizations to found are handled
 ```
 
 Responses:
@@ -839,7 +843,8 @@ Response body:
                 "name": "Custom organization",
                 "countrycode": "SWE"
             }
-        ]
+        ],
+        "mainorganizaiton": 123 | {"name": "Custom main organization", "countrycode": "SWE"}
     }
 }
 
@@ -947,14 +952,13 @@ Report and choices content can be used fill results and form pages.
 Example response:
 
 ```
-
 {
-    "message": "Report by the id of 1 has been saved.",
+    "message": "Report by the id of 58 has been saved.",
     "reportDetails": {
-        "id": 1,
-        "name": "Sample report",
+        "id": 58,
+        "name": "A sample report",
         "collaborationHistoryId": 1,
-        "consortiumTypeId": 1,
+        "consortiumId": 58,
         "contractInfoId": 1,
         "countryId": 152,
         "dualUseId": 1,
@@ -962,51 +966,51 @@ Example response:
         "ethicsAssessmentId": 1,
         "hhroleId": 1,
         "liabilityId": 1,
-        "fundingId": 1,
-        "organizationId": 6,
+        "fundingId": 58,
         "organizationTypeId": 5,
         "personalInformationId": 1,
         "userId": 1,
         "reportStatusId": 1,
-        "created_at": "2026-10-02T14:16:38.000Z",
-        "updated_at": "2026-10-02T14:16:38.000Z",
+        "mainOrganizationId": 382,
+        "created_at": "2026-12-08T17:22:38.000Z",
+        "updated_at": "2026-12-08T17:22:38.000Z",
         "reportStatus": {
             "id": 1,
             "code": "option1",
             "fi": "Suunniteltu",
             "en": "Planned",
-            "createdAt": "2026-10-02T14:16:38.000Z",
-            "updatedAt": "2026-10-02T14:16:38.000Z"
+            "createdAt": "2026-12-08T15:33:28.000Z",
+            "updatedAt": "2026-12-08T15:33:28.000Z"
         },
         "reportSnapshots": [
             {
-                "id": 1,
-                "reportId": 1,
-                "name": "Sample report",
+                "id": 36,
+                "reportId": 58,
+                "name": "A sample report",
                 "ownerUsername": "User",
                 "creatorUsername": "User",
                 "organizationName": "",
                 "additionalInformation": "Additional information about project",
                 "organizationOther": "This message is added to response if option5 is selected for organizationtype",
-                "collaborationOther": "This message is added to response if option7 is included in collaboration types",
-                "collaboration": 1,
-                "countryOverall": 1,
-                "countryCorruption": 1,
-                "countrySecurity": 1,
+                "collaborationOther": "",
+                "collaboration": 3,
+                "countryOverall": 2,
+                "countryCorruption": 3,
+                "countrySecurity": 2,
                 "countryAcademicFreedom": 1,
-                "countryPoliticalStability": 1,
-                "countryDevelopment": 1,
-                "countryGdpr": 1,
+                "countryPoliticalStability": 3,
+                "countryDevelopment": 3,
+                "countryGdpr": 3,
                 "countrySanctions": 1,
-                "countryRuleOfLaw": 1,
-                "organization": 1,
-                "financialOverall": 1,
+                "countryRuleOfLaw": 3,
+                "organization": 3,
+                "financialOverall": 0,
                 "financialExchange": 1,
                 "financialScope": 1,
                 "dualUse": 1,
                 "ethics": 1,
-                "created_at": "2026-10-02T14:16:38.000Z",
-                "updated_at": "2026-10-02T14:16:38.000Z"
+                "created_at": "2026-12-08T17:22:38.000Z",
+                "updated_at": "2026-12-08T17:22:38.000Z"
             }
         ],
         "collaborationHistory": {
@@ -1014,8 +1018,8 @@ Example response:
             "code": "option1",
             "fi": "Kyllä",
             "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "collaborationTypes": [
             {
@@ -1023,14 +1027,14 @@ Example response:
                 "code": "option1",
                 "fi": "TKI-yhteistyö",
                 "en": "Research Collaboration",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z",
                 "ReportCollaborationType": {
-                    "id": 1,
-                    "reportId": 1,
+                    "id": 78,
+                    "reportId": 58,
                     "collaborationTypeId": 1,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
+                    "createdAt": "2026-12-08T17:22:38.000Z",
+                    "updatedAt": "2026-12-08T17:22:38.000Z"
                 }
             },
             {
@@ -1038,77 +1042,141 @@ Example response:
                 "code": "option2",
                 "fi": "Koulutus/opetusyhteistyö",
                 "en": "Education/Teaching Collaboration",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z",
                 "ReportCollaborationType": {
-                    "id": 2,
-                    "reportId": 1,
+                    "id": 79,
+                    "reportId": 58,
                     "collaborationTypeId": 2,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 3,
-                "code": "option3",
-                "fi": "Koulutusvienti",
-                "en": "Export of Education",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 3,
-                    "reportId": 1,
-                    "collaborationTypeId": 3,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 4,
-                "code": "option4",
-                "fi": "Kansainvälinen opiskelijaliikkuvuus",
-                "en": "International Student Mobility",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 4,
-                    "reportId": 1,
-                    "collaborationTypeId": 4,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 7,
-                "code": "option7",
-                "fi": "Muu",
-                "en": "Other",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 5,
-                    "reportId": 1,
-                    "collaborationTypeId": 7,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
+                    "createdAt": "2026-12-08T17:22:38.000Z",
+                    "updatedAt": "2026-12-08T17:22:38.000Z"
                 }
             }
         ],
-        "consortiumType": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kahdenvälinen",
-            "en": "Bilateral",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+        "mainOrganization": {
+            "id": 382,
+            "countryId": 32,
+            "code": null,
+            "fi": "Custom main organization",
+            "en": "Custom main organization",
+            "country_code": "CHN",
+            "added_manually": true,
+            "createdAt": "2026-12-08T17:22:38.000Z",
+            "updatedAt": "2026-12-08T17:22:38.000Z"
+        },
+        "consortium": {
+            "id": 58,
+            "consortiumTypeId": 2,
+            "createdAt": "2026-12-08T17:22:38.000Z",
+            "updatedAt": "2026-12-08T17:22:38.000Z",
+            "consortiumType": {
+                "id": 2,
+                "code": "option2",
+                "fi": "Monenkeskeinen",
+                "en": "Multilateral",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            },
+            "organizations": [
+                {
+                    "id": 123,
+                    "countryId": 65,
+                    "code": "IAU-017374",
+                    "fi": "Christian University of Honduras",
+                    "en": "Christian University of Honduras",
+                    "country_code": "HND",
+                    "added_manually": false,
+                    "createdAt": "2026-12-08T15:33:31.000Z",
+                    "updatedAt": "2026-12-08T15:33:31.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 189,
+                        "consortiumId": 58,
+                        "organizationId": 123,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                },
+                {
+                    "id": 221,
+                    "countryId": 116,
+                    "code": "IAU-019885",
+                    "fi": "Norwegian University of Life Sciences",
+                    "en": "Norwegian University of Life Sciences",
+                    "country_code": "NOR",
+                    "added_manually": false,
+                    "createdAt": "2026-12-08T15:33:32.000Z",
+                    "updatedAt": "2026-12-08T15:33:32.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 190,
+                        "consortiumId": 58,
+                        "organizationId": 221,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                },
+                {
+                    "id": 232,
+                    "countryId": 121,
+                    "code": "IAU-017376",
+                    "fi": "Christian University of Panama",
+                    "en": "Christian University of Panama",
+                    "country_code": "PAN",
+                    "added_manually": false,
+                    "createdAt": "2026-12-08T15:33:32.000Z",
+                    "updatedAt": "2026-12-08T15:33:32.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 191,
+                        "consortiumId": 58,
+                        "organizationId": 232,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                },
+                {
+                    "id": 381,
+                    "countryId": 152,
+                    "code": null,
+                    "fi": "Custom organization A",
+                    "en": "Custom organization A",
+                    "country_code": "SWE",
+                    "added_manually": true,
+                    "createdAt": "2026-12-08T17:22:38.000Z",
+                    "updatedAt": "2026-12-08T17:22:38.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 192,
+                        "consortiumId": 58,
+                        "organizationId": 381,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                },
+                {
+                    "id": 382,
+                    "countryId": 32,
+                    "code": null,
+                    "fi": "Custom main organization",
+                    "en": "Custom main organization",
+                    "country_code": "CHN",
+                    "added_manually": true,
+                    "createdAt": "2026-12-08T17:22:38.000Z",
+                    "updatedAt": "2026-12-08T17:22:38.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 193,
+                        "consortiumId": 58,
+                        "organizationId": 382,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                }
+            ]
         },
         "contractInfo": {
             "id": 1,
             "code": "option1",
             "fi": "Kyllä",
             "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "country": {
             "id": 152,
@@ -1124,16 +1192,24 @@ Example response:
             "gdpr": 1,
             "sanctions": 1,
             "ruleOfLaw": 0.85227449,
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:29.000Z",
+            "updatedAt": "2026-12-08T15:33:29.000Z"
+        },
+        "ethicsAssessment": {
+            "id": 1,
+            "code": "option1",
+            "fi": "Ei missään tapauksessa",
+            "en": "Absolutely not",
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "dualUse": {
             "id": 1,
             "code": "option1",
             "fi": "Kyllä",
             "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "duration": {
             "id": 1,
@@ -1142,89 +1218,104 @@ Example response:
             "en": "0-24 months",
             "lowerlimit": 0,
             "upperlimit": 24,
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "ethicsAssessment": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Ei missään tapauksessa",
-            "en": "Absolutely not",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "hhrole": {
             "id": 1,
             "code": "option1",
             "fi": "Yhteistyön koordinaattori",
-            "en": "Collaboration Coordnator",
-            "created_at": "2026-10-02T14:16:37.000Z",
-            "updated_at": "2026-10-02T14:16:37.000Z"
+            "en": "Collaboration Coordinator",
+            "createdAt": "2026-12-08T15:33:28.000Z",
+            "updatedAt": "2026-12-08T15:33:28.000Z"
         },
         "liability": {
             "id": 1,
             "code": "option1",
             "fi": "0-20.000",
             "en": "0-20.000",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "funding": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kyllä",
-            "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "organization": {
-            "id": 6,
-            "code": "peking",
-            "fi": "Pekingin yliopisto",
-            "en": "Peking University",
-            "country_code": "CHN",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "id": 58,
+            "fundingOptionId": 1,
+            "fundingSourceId": 1,
+            "fundingHistoryId": 2,
+            "fundingExchangeId": 1,
+            "created_at": "2026-12-08T17:22:38.000Z",
+            "updated_at": "2026-12-08T17:22:38.000Z",
+            "fundingOption": {
+                "id": 1,
+                "code": "option1",
+                "fi": "Kyllä",
+                "en": "Yes",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            },
+            "fundingSource": {
+                "id": 1,
+                "code": "option1",
+                "fi": "Suomalainen julkisen sektorin toimija",
+                "en": "Finnish public sector entity",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            },
+            "fundingHistory": {
+                "id": 2,
+                "code": "option2",
+                "fi": "Ei",
+                "en": "No",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            },
+            "fundingExchange": {
+                "id": 1,
+                "code": "option1",
+                "fi": "Euromääräinen",
+                "en": "In euros",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            }
         },
         "organizationType": {
             "id": 5,
             "code": "option5",
             "fi": "Muu",
             "en": "Other",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "personalInformation": {
             "id": 1,
             "code": "option1",
             "fi": "Kyllä",
             "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "user": {
             "id": 1,
             "username": "User",
             "email": "user@testing.com",
-            "password_hash": "$2b$10$ZiprhagywjrZUNrz9/RdxOjhJ9Sl4onXYW2/o8joMqPKYhICl6xSC",
             "role": "user",
-            "created_at": "2026-10-02T14:16:37.000Z",
-            "updated_at": "2026-10-02T14:16:37.000Z"
+            "created_at": "2026-12-08T15:33:28.000Z",
+            "updated_at": "2026-12-08T16:57:58.000Z"
         }
     },
     "report": {
-        "name": "Sample report",
-        "ownername": "Placeholder",
-        "creatorname": "Placeholder",
+        "name": "A sample report",
+        "ownername": "User",
+        "creatorname": "User",
         "collaboration": {
             "title": {
                 "fi": "Yhteistyön kokonaisriskiarvio",
                 "en": "Overall Collaboration Risk Level"
             },
-            "risk": 1,
+            "risk": 3,
             "description": {
-                "fi": "Yhteistyön kokonaisriski on alhainen. Yhteistyössä voi kuitenkin  esiintyä tunnistamattomia riskejä ja nyt arvioitujen asioiden riskitaso saattaa muuttua jatkossa.",
-                "en": "Overall risk rating for the collaboration is low. Collaboration may still include unforeseen risks and risk ratings for currently assessed risks may change in the future."
+                "fi": "Yhteistyön kokonaisriskitaso on merkittävä. Yksityiskohtaisemman riskiarvion toteuttaminen on suositeltavaa. Ryhdy myös toimenpiteisiin tunnistettujen riskien hallitsemiseksi.",
+                "en": "Risk level is high. It is highly recommendable to undertake a more detailed risk assessment, and take action on individual risks indentified here."
             }
         },
         "country": {
@@ -1233,10 +1324,10 @@ Example response:
                     "fi": "Maan riskitaso",
                     "en": "Country Risk Level"
                 },
-                "risk": 1,
+                "risk": 2,
                 "description": {
-                    "fi": "Maan yhteenlaskettu kokonaisriskitaso on matala.",
-                    "en": "The overall risk rating for the selected country is low."
+                    "fi": "Väliaikainen kuvausteksti tasolle 2",
+                    "en": "Placeholder description for rating 2"
                 }
             },
             "corruption": {
@@ -1244,10 +1335,10 @@ Example response:
                     "fi": "Korruptio",
                     "en": "Corruption"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanin sijaintimaassa korruptio ei ole merkittävä riski.",
-                    "en": "Risk for corruption in the collaborator's country of residence is not meaningful."
+                    "fi": "Yhteistyökumppanin sijaintimaassa korruption riski on merkittävä. Ota tämä huomioon yhteistyön suunnittelussa ja toteutuksessa ja varmistu, ettet osallistu korruptioon.",
+                    "en": "The risk of corruption in the partner organization’s country is significant. Take this into account when planning and implementing the collaboration, and ensure that you do not engage in any corrupt practices."
                 }
             },
             "security": {
@@ -1255,10 +1346,10 @@ Example response:
                     "fi": "Turvallisuustaso",
                     "en": "Security Level"
                 },
-                "risk": 1,
+                "risk": 2,
                 "description": {
-                    "fi": "Yhteistyömaahan matkustamiseen ei liity rajoituksia. Varmistu halutessasi tarkemmin tilanteesta ulkoministeriön matkustustiedotteista.",
-                    "en": "There are not restrictions for travel to the collaborating country. You may use the ministry of foreign affairs travel notices to reassess the status."
+                    "fi": "Yhteistyömaahan matkustamiseen liittyy rajoituksia, jotka on syytä ottaa huomioon. Tutki tarkemmat yksityiskohdat ulkoministeriön matkustustiedotteista.",
+                    "en": "Travelling to this country may be restricted. Please review details at the Ministry of Foreign Affairs travel advisory, in Finnish only. "
                 }
             },
             "academicfreedom": {
@@ -1277,10 +1368,10 @@ Example response:
                     "fi": "Poliittinen vakaus",
                     "en": "Political Stability"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee poliittisesti vakaassa maassa.",
-                    "en": "Your collaboration partner is located in a politically stable country."
+                    "fi": "Yhteistyökumppanisi sijaitsee poliittisesti epävakaassa maassa.",
+                    "en": "Your partner organization is located in a politically unstable country."
                 }
             },
             "development": {
@@ -1288,10 +1379,10 @@ Example response:
                     "fi": "Maan kehittyineisyys",
                     "en": "Country Development Level"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee kehittyneessä maassa.",
-                    "en": "Your partner is located in a developed country."
+                    "fi": "Yhteistyökumppanisi sijaitsee vähiten kehittyneessä maassa. Tämä ei itsessään ole välttämättä riski, mutta ota tämä kuitenkin huomioon yhteistyön suunnittelussa ja toteutuksessa",
+                    "en": "Your partner is located in a least developed country. In and by itself, this is not a risk, but you should still take this into account in planning and implementing phases."
                 }
             },
             "gdpr": {
@@ -1299,10 +1390,10 @@ Example response:
                     "fi": "GDPR",
                     "en": "GDPR"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Antamisesi tietojen perusteella yhteistyöhön ei kohdistu  tietousuojamielessä erityisiä vaatimuksia mutta varmistu, että  henkilötietoja ei yhteistyössä tarvitse luovuttaa.",
-                    "en": "Based on the information you have provided, GDPR is not applicable, but please double check, if this really is the case."
+                    "fi": "Henkilötietojen luovuttamista koskee EU:n GDPR-sääntely.",
+                    "en": "The transfer of personal data is subject to the EU’s GDPR regulations."
                 }
             },
             "sanctions": {
@@ -1321,10 +1412,10 @@ Example response:
                     "fi": "Oikeusvalitio",
                     "en": "Rule of Law"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee maassa, joka on oikeusvaltio, mikä  tarkoittaa muun muassa, että sopimuksiin liittyvä oikeussuoja on  lähtökohtaisesti vahva. Tämä on kuitenkin vain perusta ja  yhteistyösopimus on joka tapauksessa syytä laatia huolella.",
-                    "en": "Your collaboration partner is located in a country, where rule of law is prevalent and agreements are normally followed and respected. As this is merely the point of departure, it is still necessary to draw up an agreement with appropriate care."
+                    "fi": "Yhteistyökumppanisi sijaitsee maassa, jossa oikeusvaltioperiaate on vakavasti vaarantunut. Varmistu siitä, että yhteistyösopimuksen muotoilut oikeuspaikan ja riidanratkaisumekanismien osalta on mietiitty tarkasti ja konsultoi Haaga-Helian asiantuntijajuristeja.",
+                    "en": "Your partner organization is located in a country where the rule of law is seriously compromised. Ensure that the collaboration agreement’s provisions regarding jurisdiction and dispute resolution mechanisms are carefully considered, and consult the university’s legal experts."
                 }
             }
         },
@@ -1345,10 +1436,10 @@ Example response:
                     "fi": "Taloudellinen kokonaisriskitaso",
                     "en": "Overall Financial Risk Level"
                 },
-                "risk": 1,
+                "risk": 0,
                 "description": {
-                    "fi": "Yhteistyön taloudellinen laajuus ei ole merkittävä, eikä muodosta merkittävää riskiä. Varmista tarvittaessa ykskkösi talouden lähipalveluilta, että hankkeen budjetti on asianmukainen.",
-                    "en": "The financial scope of the collaboration is not significant and does not pose a major risk. If necessary, consult your unit’s financial services to ensure that the project budget is appropriate."
+                    "fi": "Virheellinen tai puuttuva riskiluokitus",
+                    "en": "Invalid or missing risk level"
                 }
             },
             "exchange": {
@@ -1396,22 +1487,23 @@ Example response:
                 "en": "Based on your response, this collaboration does not pose ethical challenges."
             }
         },
-        "organizationname": "Add name here if other is selected for organization",
-        "organizationother": "This message is added to response if option5 is selected for organizationtype",
-        "collaborationtypeother": "This message is added to response if option7 is included in collaboration types",
+        "organizationtypeother": "This message is added to response if option5 is selected for organizationtype",
+        "collaborationtypeother": "",
         "additionalinformation": "Additional information about project"
     },
     "choices": {
         "country": "SWE",
-        "organization": "6",
+        "reportstatus": "",
+        "organization": [
+            123,
+            221,
+            232
+        ],
         "organizationtype": "option5",
         "hhrole": "option1",
         "collaborationtype": [
             "option1",
-            "option2",
-            "option3",
-            "option4",
-            "option7"
+            "option2"
         ],
         "history": "option1",
         "contract": "option1",
@@ -1422,16 +1514,26 @@ Example response:
         "dualuse": "option1",
         "ethics": "option1",
         "duration": "option1",
-        "organizationother": "This message is added to response if option5 is selected for organizationtype",
+        "organizationtypeother": "This message is added to response if option5 is selected for organizationtype",
         "collaborationtypeother": "This message is added to response if option7 is included in collaboration types",
         "additionalinformation": "Additional information about project",
-        "name": "Sample report",
-        "fundinghistory": "option1",
+        "name": "A sample report",
+        "fundinghistory": "option2",
         "fundingsource": "option1",
-        "consortium": "option1",
-        "organizationname": "Add name here if other is selected for organization",
+        "consortium": "option2",
+        "organizationname": "",
         "ownerusername": "User",
-        "creatorusername": "User"
+        "creatorusername": "User",
+        "neworganization": [
+            {
+                "name": "Custom organization A",
+                "countrycode": "SWE"
+            }
+        ],
+        "mainorganization": {
+            "name": "Custom main organization",
+            "countrycode": "CHN"
+        }
     }
 }
 
@@ -1471,10 +1573,10 @@ Example response:
 
 {
     "reportDetails": {
-        "id": 1,
-        "name": "Sample report",
+        "id": 58,
+        "name": "A sample report",
         "collaborationHistoryId": 1,
-        "consortiumTypeId": 1,
+        "consortiumId": 58,
         "contractInfoId": 1,
         "countryId": 152,
         "dualUseId": 1,
@@ -1482,42 +1584,51 @@ Example response:
         "ethicsAssessmentId": 1,
         "hhroleId": 1,
         "liabilityId": 1,
-        "fundingId": 1,
-        "organizationId": 6,
+        "fundingId": 58,
         "organizationTypeId": 5,
         "personalInformationId": 1,
         "userId": 1,
-        "created_at": "2026-10-02T14:16:38.000Z",
-        "updated_at": "2026-10-02T14:16:38.000Z",
+        "reportStatusId": 1,
+        "mainOrganizationId": 382,
+        "created_at": "2026-12-08T17:22:38.000Z",
+        "updated_at": "2026-12-08T17:22:38.000Z",
+        "reportStatus": {
+            "id": 1,
+            "code": "option1",
+            "fi": "Suunniteltu",
+            "en": "Planned",
+            "createdAt": "2026-12-08T15:33:28.000Z",
+            "updatedAt": "2026-12-08T15:33:28.000Z"
+        },
         "reportSnapshots": [
             {
-                "id": 1,
-                "reportId": 1,
-                "name": "Sample report",
+                "id": 36,
+                "reportId": 58,
+                "name": "A sample report",
                 "ownerUsername": "User",
                 "creatorUsername": "User",
                 "organizationName": "",
                 "additionalInformation": "Additional information about project",
                 "organizationOther": "This message is added to response if option5 is selected for organizationtype",
-                "collaborationOther": "This message is added to response if option7 is included in collaboration types",
-                "collaboration": 1,
-                "countryOverall": 1,
-                "countryCorruption": 1,
-                "countrySecurity": 1,
+                "collaborationOther": "",
+                "collaboration": 3,
+                "countryOverall": 2,
+                "countryCorruption": 3,
+                "countrySecurity": 2,
                 "countryAcademicFreedom": 1,
-                "countryPoliticalStability": 1,
-                "countryDevelopment": 1,
-                "countryGdpr": 1,
+                "countryPoliticalStability": 3,
+                "countryDevelopment": 3,
+                "countryGdpr": 3,
                 "countrySanctions": 1,
-                "countryRuleOfLaw": 1,
-                "organization": 1,
-                "financialOverall": 1,
+                "countryRuleOfLaw": 3,
+                "organization": 3,
+                "financialOverall": 0,
                 "financialExchange": 1,
                 "financialScope": 1,
                 "dualUse": 1,
                 "ethics": 1,
-                "created_at": "2026-10-02T14:16:38.000Z",
-                "updated_at": "2026-10-02T14:16:38.000Z"
+                "created_at": "2026-12-08T17:22:38.000Z",
+                "updated_at": "2026-12-08T17:22:38.000Z"
             }
         ],
         "collaborationHistory": {
@@ -1525,8 +1636,8 @@ Example response:
             "code": "option1",
             "fi": "Kyllä",
             "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "collaborationTypes": [
             {
@@ -1534,14 +1645,14 @@ Example response:
                 "code": "option1",
                 "fi": "TKI-yhteistyö",
                 "en": "Research Collaboration",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z",
                 "ReportCollaborationType": {
-                    "id": 1,
-                    "reportId": 1,
+                    "id": 78,
+                    "reportId": 58,
                     "collaborationTypeId": 1,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
+                    "createdAt": "2026-12-08T17:22:38.000Z",
+                    "updatedAt": "2026-12-08T17:22:38.000Z"
                 }
             },
             {
@@ -1549,77 +1660,141 @@ Example response:
                 "code": "option2",
                 "fi": "Koulutus/opetusyhteistyö",
                 "en": "Education/Teaching Collaboration",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z",
                 "ReportCollaborationType": {
-                    "id": 2,
-                    "reportId": 1,
+                    "id": 79,
+                    "reportId": 58,
                     "collaborationTypeId": 2,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 3,
-                "code": "option3",
-                "fi": "Koulutusvienti",
-                "en": "Export of Education",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 3,
-                    "reportId": 1,
-                    "collaborationTypeId": 3,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 4,
-                "code": "option4",
-                "fi": "Kansainvälinen opiskelijaliikkuvuus",
-                "en": "International Student Mobility",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 4,
-                    "reportId": 1,
-                    "collaborationTypeId": 4,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 7,
-                "code": "option7",
-                "fi": "Muu",
-                "en": "Other",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 5,
-                    "reportId": 1,
-                    "collaborationTypeId": 7,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
+                    "createdAt": "2026-12-08T17:22:38.000Z",
+                    "updatedAt": "2026-12-08T17:22:38.000Z"
                 }
             }
         ],
-        "consortiumType": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kahdenvälinen",
-            "en": "Bilateral",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+        "mainOrganization": {
+            "id": 382,
+            "countryId": 32,
+            "code": null,
+            "fi": "Custom main organization",
+            "en": "Custom main organization",
+            "country_code": "CHN",
+            "added_manually": true,
+            "createdAt": "2026-12-08T17:22:38.000Z",
+            "updatedAt": "2026-12-08T17:22:38.000Z"
+        },
+        "consortium": {
+            "id": 58,
+            "consortiumTypeId": 2,
+            "createdAt": "2026-12-08T17:22:38.000Z",
+            "updatedAt": "2026-12-08T17:22:38.000Z",
+            "consortiumType": {
+                "id": 2,
+                "code": "option2",
+                "fi": "Monenkeskeinen",
+                "en": "Multilateral",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            },
+            "organizations": [
+                {
+                    "id": 123,
+                    "countryId": 65,
+                    "code": "IAU-017374",
+                    "fi": "Christian University of Honduras",
+                    "en": "Christian University of Honduras",
+                    "country_code": "HND",
+                    "added_manually": false,
+                    "createdAt": "2026-12-08T15:33:31.000Z",
+                    "updatedAt": "2026-12-08T15:33:31.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 189,
+                        "consortiumId": 58,
+                        "organizationId": 123,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                },
+                {
+                    "id": 221,
+                    "countryId": 116,
+                    "code": "IAU-019885",
+                    "fi": "Norwegian University of Life Sciences",
+                    "en": "Norwegian University of Life Sciences",
+                    "country_code": "NOR",
+                    "added_manually": false,
+                    "createdAt": "2026-12-08T15:33:32.000Z",
+                    "updatedAt": "2026-12-08T15:33:32.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 190,
+                        "consortiumId": 58,
+                        "organizationId": 221,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                },
+                {
+                    "id": 232,
+                    "countryId": 121,
+                    "code": "IAU-017376",
+                    "fi": "Christian University of Panama",
+                    "en": "Christian University of Panama",
+                    "country_code": "PAN",
+                    "added_manually": false,
+                    "createdAt": "2026-12-08T15:33:32.000Z",
+                    "updatedAt": "2026-12-08T15:33:32.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 191,
+                        "consortiumId": 58,
+                        "organizationId": 232,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                },
+                {
+                    "id": 381,
+                    "countryId": 152,
+                    "code": null,
+                    "fi": "Custom organization A",
+                    "en": "Custom organization A",
+                    "country_code": "SWE",
+                    "added_manually": true,
+                    "createdAt": "2026-12-08T17:22:38.000Z",
+                    "updatedAt": "2026-12-08T17:22:38.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 192,
+                        "consortiumId": 58,
+                        "organizationId": 381,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                },
+                {
+                    "id": 382,
+                    "countryId": 32,
+                    "code": null,
+                    "fi": "Custom main organization",
+                    "en": "Custom main organization",
+                    "country_code": "CHN",
+                    "added_manually": true,
+                    "createdAt": "2026-12-08T17:22:38.000Z",
+                    "updatedAt": "2026-12-08T17:22:38.000Z",
+                    "ConsortiumOrganization": {
+                        "id": 193,
+                        "consortiumId": 58,
+                        "organizationId": 382,
+                        "createdAt": "2026-12-08T17:22:38.000Z",
+                        "updatedAt": "2026-12-08T17:22:38.000Z"
+                    }
+                }
+            ]
         },
         "contractInfo": {
             "id": 1,
             "code": "option1",
             "fi": "Kyllä",
             "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "country": {
             "id": 152,
@@ -1635,16 +1810,24 @@ Example response:
             "gdpr": 1,
             "sanctions": 1,
             "ruleOfLaw": 0.85227449,
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:29.000Z",
+            "updatedAt": "2026-12-08T15:33:29.000Z"
+        },
+        "ethicsAssessment": {
+            "id": 1,
+            "code": "option1",
+            "fi": "Ei missään tapauksessa",
+            "en": "Absolutely not",
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "dualUse": {
             "id": 1,
             "code": "option1",
             "fi": "Kyllä",
             "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "duration": {
             "id": 1,
@@ -1653,78 +1836,93 @@ Example response:
             "en": "0-24 months",
             "lowerlimit": 0,
             "upperlimit": 24,
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "ethicsAssessment": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Ei missään tapauksessa",
-            "en": "Absolutely not",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "hhrole": {
             "id": 1,
             "code": "option1",
             "fi": "Yhteistyön koordinaattori",
-            "en": "Collaboration Coordnator",
-            "created_at": "2026-10-02T14:16:37.000Z",
-            "updated_at": "2026-10-02T14:16:37.000Z"
+            "en": "Collaboration Coordinator",
+            "createdAt": "2026-12-08T15:33:28.000Z",
+            "updatedAt": "2026-12-08T15:33:28.000Z"
         },
         "liability": {
             "id": 1,
             "code": "option1",
             "fi": "0-20.000",
             "en": "0-20.000",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "funding": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kyllä",
-            "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "organization": {
-            "id": 6,
-            "code": "peking",
-            "fi": "Pekingin yliopisto",
-            "en": "Peking University",
-            "country_code": "CHN",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "id": 58,
+            "fundingOptionId": 1,
+            "fundingSourceId": 1,
+            "fundingHistoryId": 2,
+            "fundingExchangeId": 1,
+            "created_at": "2026-12-08T17:22:38.000Z",
+            "updated_at": "2026-12-08T17:22:38.000Z",
+            "fundingOption": {
+                "id": 1,
+                "code": "option1",
+                "fi": "Kyllä",
+                "en": "Yes",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            },
+            "fundingSource": {
+                "id": 1,
+                "code": "option1",
+                "fi": "Suomalainen julkisen sektorin toimija",
+                "en": "Finnish public sector entity",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            },
+            "fundingHistory": {
+                "id": 2,
+                "code": "option2",
+                "fi": "Ei",
+                "en": "No",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            },
+            "fundingExchange": {
+                "id": 1,
+                "code": "option1",
+                "fi": "Euromääräinen",
+                "en": "In euros",
+                "createdAt": "2026-12-08T15:33:33.000Z",
+                "updatedAt": "2026-12-08T15:33:33.000Z"
+            }
         },
         "organizationType": {
             "id": 5,
             "code": "option5",
             "fi": "Muu",
             "en": "Other",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "personalInformation": {
             "id": 1,
             "code": "option1",
             "fi": "Kyllä",
             "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
+            "createdAt": "2026-12-08T15:33:33.000Z",
+            "updatedAt": "2026-12-08T15:33:33.000Z"
         },
         "user": {
             "id": 1,
             "username": "User",
             "email": "user@testing.com",
-            "password_hash": "$2b$10$ZiprhagywjrZUNrz9/RdxOjhJ9Sl4onXYW2/o8joMqPKYhICl6xSC",
             "role": "user",
-            "created_at": "2026-10-02T14:16:37.000Z",
-            "updated_at": "2026-10-02T14:16:37.000Z"
+            "created_at": "2026-12-08T15:33:28.000Z",
+            "updated_at": "2026-12-08T16:57:58.000Z"
         }
     },
     "report": {
-        "name": "Sample report",
+        "name": "A sample report",
         "ownername": "User",
         "creatorname": "User",
         "collaboration": {
@@ -1732,10 +1930,10 @@ Example response:
                 "fi": "Yhteistyön kokonaisriskiarvio",
                 "en": "Overall Collaboration Risk Level"
             },
-            "risk": 1,
+            "risk": 3,
             "description": {
-                "fi": "Yhteistyön kokonaisriski on alhainen. Yhteistyössä voi kuitenkin  esiintyä tunnistamattomia riskejä ja nyt arvioitujen asioiden riskitaso saattaa muuttua jatkossa.",
-                "en": "Overall risk rating for the collaboration is low. Collaboration may still include unforeseen risks and risk ratings for currently assessed risks may change in the future."
+                "fi": "Yhteistyön kokonaisriskitaso on merkittävä. Yksityiskohtaisemman riskiarvion toteuttaminen on suositeltavaa. Ryhdy myös toimenpiteisiin tunnistettujen riskien hallitsemiseksi.",
+                "en": "Risk level is high. It is highly recommendable to undertake a more detailed risk assessment, and take action on individual risks indentified here."
             }
         },
         "country": {
@@ -1744,10 +1942,10 @@ Example response:
                     "fi": "Maan riskitaso",
                     "en": "Country Risk Level"
                 },
-                "risk": 1,
+                "risk": 2,
                 "description": {
-                    "fi": "Maan yhteenlaskettu kokonaisriskitaso on matala.",
-                    "en": "The overall risk rating for the selected country is low."
+                    "fi": "Väliaikainen kuvausteksti tasolle 2",
+                    "en": "Placeholder description for rating 2"
                 }
             },
             "corruption": {
@@ -1755,10 +1953,10 @@ Example response:
                     "fi": "Korruptio",
                     "en": "Corruption"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanin sijaintimaassa korruptio ei ole merkittävä riski.",
-                    "en": "Risk for corruption in the collaborator's country of residence is not meaningful."
+                    "fi": "Yhteistyökumppanin sijaintimaassa korruption riski on merkittävä. Ota tämä huomioon yhteistyön suunnittelussa ja toteutuksessa ja varmistu, ettet osallistu korruptioon.",
+                    "en": "The risk of corruption in the partner organization’s country is significant. Take this into account when planning and implementing the collaboration, and ensure that you do not engage in any corrupt practices."
                 }
             },
             "security": {
@@ -1766,10 +1964,10 @@ Example response:
                     "fi": "Turvallisuustaso",
                     "en": "Security Level"
                 },
-                "risk": 1,
+                "risk": 2,
                 "description": {
-                    "fi": "Yhteistyömaahan matkustamiseen ei liity rajoituksia. Varmistu halutessasi tarkemmin tilanteesta ulkoministeriön matkustustiedotteista.",
-                    "en": "There are not restrictions for travel to the collaborating country. You may use the ministry of foreign affairs travel notices to reassess the status."
+                    "fi": "Yhteistyömaahan matkustamiseen liittyy rajoituksia, jotka on syytä ottaa huomioon. Tutki tarkemmat yksityiskohdat ulkoministeriön matkustustiedotteista.",
+                    "en": "Travelling to this country may be restricted. Please review details at the Ministry of Foreign Affairs travel advisory, in Finnish only. "
                 }
             },
             "academicfreedom": {
@@ -1788,10 +1986,10 @@ Example response:
                     "fi": "Poliittinen vakaus",
                     "en": "Political Stability"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee poliittisesti vakaassa maassa.",
-                    "en": "Your collaboration partner is located in a politically stable country."
+                    "fi": "Yhteistyökumppanisi sijaitsee poliittisesti epävakaassa maassa.",
+                    "en": "Your partner organization is located in a politically unstable country."
                 }
             },
             "development": {
@@ -1799,10 +1997,10 @@ Example response:
                     "fi": "Maan kehittyineisyys",
                     "en": "Country Development Level"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee kehittyneessä maassa.",
-                    "en": "Your partner is located in a developed country."
+                    "fi": "Yhteistyökumppanisi sijaitsee vähiten kehittyneessä maassa. Tämä ei itsessään ole välttämättä riski, mutta ota tämä kuitenkin huomioon yhteistyön suunnittelussa ja toteutuksessa",
+                    "en": "Your partner is located in a least developed country. In and by itself, this is not a risk, but you should still take this into account in planning and implementing phases."
                 }
             },
             "gdpr": {
@@ -1810,10 +2008,10 @@ Example response:
                     "fi": "GDPR",
                     "en": "GDPR"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Antamisesi tietojen perusteella yhteistyöhön ei kohdistu  tietousuojamielessä erityisiä vaatimuksia mutta varmistu, että  henkilötietoja ei yhteistyössä tarvitse luovuttaa.",
-                    "en": "Based on the information you have provided, GDPR is not applicable, but please double check, if this really is the case."
+                    "fi": "Henkilötietojen luovuttamista koskee EU:n GDPR-sääntely.",
+                    "en": "The transfer of personal data is subject to the EU’s GDPR regulations."
                 }
             },
             "sanctions": {
@@ -1832,10 +2030,10 @@ Example response:
                     "fi": "Oikeusvalitio",
                     "en": "Rule of Law"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee maassa, joka on oikeusvaltio, mikä  tarkoittaa muun muassa, että sopimuksiin liittyvä oikeussuoja on  lähtökohtaisesti vahva. Tämä on kuitenkin vain perusta ja  yhteistyösopimus on joka tapauksessa syytä laatia huolella.",
-                    "en": "Your collaboration partner is located in a country, where rule of law is prevalent and agreements are normally followed and respected. As this is merely the point of departure, it is still necessary to draw up an agreement with appropriate care."
+                    "fi": "Yhteistyökumppanisi sijaitsee maassa, jossa oikeusvaltioperiaate on vakavasti vaarantunut. Varmistu siitä, että yhteistyösopimuksen muotoilut oikeuspaikan ja riidanratkaisumekanismien osalta on mietiitty tarkasti ja konsultoi Haaga-Helian asiantuntijajuristeja.",
+                    "en": "Your partner organization is located in a country where the rule of law is seriously compromised. Ensure that the collaboration agreement’s provisions regarding jurisdiction and dispute resolution mechanisms are carefully considered, and consult the university’s legal experts."
                 }
             }
         },
@@ -1844,10 +2042,10 @@ Example response:
                 "fi": "Organisaation riskitaso",
                 "en": "Organization Risk Level"
             },
-            "risk": 1,
+            "risk": 3,
             "description": {
-                "fi": "Yhteistyöyliopisto on listattu World Higher Education -tietokannassa. Tämä tarkoittaa, että yliopisto kuuluu varmuudella sijaintimaansa viralliseen koulutusjärjestelmään. Tämä on minimtaso, eikä välttämättä ole tae sen laadusta.",
-                "en": "The partner university is listed in the World Higher Education database. This means that the university is officially part of its country’s education system. This represents a minimum standard and does not necessarily guarantee the quality of the institution."
+                "fi": "Yhteistyöorganisaatiota ei löydy World Higher Education -tietokannasta. Varmista, että kyseessä on maansa viralliseen korkakoulujärjestelmään kuuluva yliopisto.",
+                "en": "Collaboration organization is not part of the World Higher Education database and therefore likely not part of the higher education system of the country where it is based."
             }
         },
         "financial": {
@@ -1856,10 +2054,10 @@ Example response:
                     "fi": "Taloudellinen kokonaisriskitaso",
                     "en": "Overall Financial Risk Level"
                 },
-                "risk": 1,
+                "risk": 0,
                 "description": {
-                    "fi": "Yhteistyön taloudellinen laajuus ei ole merkittävä, eikä muodosta merkittävää riskiä. Varmista tarvittaessa ykskkösi talouden lähipalveluilta, että hankkeen budjetti on asianmukainen.",
-                    "en": "The financial scope of the collaboration is not significant and does not pose a major risk. If necessary, consult your unit’s financial services to ensure that the project budget is appropriate."
+                    "fi": "Virheellinen tai puuttuva riskiluokitus",
+                    "en": "Invalid or missing risk level"
                 }
             },
             "exchange": {
@@ -1908,41 +2106,47 @@ Example response:
             }
         },
         "organizationname": "",
-        "organizationother": "This message is added to response if option5 is selected for organizationtype",
-        "collaborationtypeother": "This message is added to response if option7 is included in collaboration types",
+        "organizationtypeother": "This message is added to response if option5 is selected for organizationtype",
+        "collaborationtypeother": "",
         "additionalinformation": "Additional information about project"
     },
     "choices": {
         "country": "SWE",
-        "organization": 6,
+        "reportstatus": "option1",
+        "organization": [
+            123,
+            221,
+            232,
+            381,
+            382
+        ],
         "organizationtype": "option5",
         "hhrole": "option1",
         "collaborationtype": [
             "option1",
-            "option2",
-            "option3",
-            "option4",
-            "option7"
+            "option2"
         ],
         "history": "option1",
         "contract": "option1",
         "funding": "option1",
         "liability": "option1",
-        "exchange": "placeholder",
+        "exchange": "option1",
         "personalinformation": "option1",
         "dualuse": "option1",
         "ethics": "option1",
         "duration": "option1",
-        "organizationother": "This message is added to response if option5 is selected for organizationtype",
-        "collaborationtypeother": "This message is added to response if option7 is included in collaboration types",
+        "organizationtypeother": "This message is added to response if option5 is selected for organizationtype",
+        "collaborationtypeother": "",
         "additionalinformation": "Additional information about project",
-        "name": "Sample report",
-        "fundinghistory": "placeholder",
-        "fundingsource": "placeholder",
-        "consortium": "option1",
+        "name": "A sample report",
+        "fundinghistory": "option2",
+        "fundingsource": "option1",
+        "consortium": "option2",
         "organizationname": "",
         "ownerusername": "User",
-        "creatorusername": "User"
+        "creatorusername": "User",
+        "neworganization": [],
+        "mainorganization": 382
     }
 }
 
@@ -1978,12 +2182,12 @@ Response body:
 
 ```
 {
-    "message": "Report by the id of 1 has been saved.",
+    "message": "Report by the id of 19 has been saved.",
     "reportDetails": {
-        "id": 1,
+        "id": 19,
         "name": "Sample report",
         "collaborationHistoryId": 1,
-        "consortiumTypeId": 1,
+        "consortiumId": 19,
         "contractInfoId": 1,
         "countryId": 152,
         "dualUseId": 1,
@@ -1991,260 +2195,28 @@ Response body:
         "ethicsAssessmentId": 1,
         "hhroleId": 1,
         "liabilityId": 1,
-        "fundingId": 1,
-        "organizationId": 1,
+        "fundingId": 19,
         "organizationTypeId": 5,
         "personalInformationId": 1,
         "userId": 1,
-        "created_at": "2026-10-02T14:16:38.000Z",
-        "updated_at": "2026-10-02T14:18:28.000Z",
-        "reportSnapshots": [
-            {
-                "id": 2,
-                "reportId": 1,
-                "name": "Sample report",
-                "ownerUsername": "User",
-                "creatorUsername": "User",
-                "organizationName": "",
-                "additionalInformation": "Additional information about project",
-                "organizationOther": "This message is added to response if option5 is selected for organizationtype",
-                "collaborationOther": "This message is added to response if option7 is included in collaboration types",
-                "collaboration": 1,
-                "countryOverall": 1,
-                "countryCorruption": 1,
-                "countrySecurity": 1,
-                "countryAcademicFreedom": 1,
-                "countryPoliticalStability": 1,
-                "countryDevelopment": 1,
-                "countryGdpr": 1,
-                "countrySanctions": 1,
-                "countryRuleOfLaw": 1,
-                "organization": 1,
-                "financialOverall": 1,
-                "financialExchange": 1,
-                "financialScope": 1,
-                "dualUse": 1,
-                "ethics": 1,
-                "created_at": "2026-10-02T14:18:28.000Z",
-                "updated_at": "2026-10-02T14:18:28.000Z"
-            }
-        ],
-        "collaborationHistory": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kyllä",
-            "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "collaborationTypes": [
-            {
-                "id": 1,
-                "code": "option1",
-                "fi": "TKI-yhteistyö",
-                "en": "Research Collaboration",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 1,
-                    "reportId": 1,
-                    "collaborationTypeId": 1,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 2,
-                "code": "option2",
-                "fi": "Koulutus/opetusyhteistyö",
-                "en": "Education/Teaching Collaboration",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 2,
-                    "reportId": 1,
-                    "collaborationTypeId": 2,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 3,
-                "code": "option3",
-                "fi": "Koulutusvienti",
-                "en": "Export of Education",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 3,
-                    "reportId": 1,
-                    "collaborationTypeId": 3,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 4,
-                "code": "option4",
-                "fi": "Kansainvälinen opiskelijaliikkuvuus",
-                "en": "International Student Mobility",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 4,
-                    "reportId": 1,
-                    "collaborationTypeId": 4,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            },
-            {
-                "id": 7,
-                "code": "option7",
-                "fi": "Muu",
-                "en": "Other",
-                "createdAt": "2026-10-02T14:16:37.000Z",
-                "updatedAt": "2026-10-02T14:16:37.000Z",
-                "ReportCollaborationType": {
-                    "id": 5,
-                    "reportId": 1,
-                    "collaborationTypeId": 7,
-                    "createdAt": "2026-10-02T14:16:38.000Z",
-                    "updatedAt": "2026-10-02T14:16:38.000Z"
-                }
-            }
-        ],
-        "consortiumType": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kahdenvälinen",
-            "en": "Bilateral",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "contractInfo": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kyllä",
-            "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "country": {
-            "id": 152,
-            "code": "SWE",
-            "fi": "Ruotsi",
-            "en": "Sweden",
-            "dataYear": 2025,
-            "corruption": 97.64,
-            "security": 1,
-            "politicalStability": 73.46,
-            "academicFreedom": 0.934,
-            "development": 5,
-            "gdpr": 1,
-            "sanctions": 1,
-            "ruleOfLaw": 0.85227449,
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "dualUse": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kyllä",
-            "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "duration": {
-            "id": 1,
-            "code": "option1",
-            "fi": "0-24 kk",
-            "en": "0-24 months",
-            "lowerlimit": 0,
-            "upperlimit": 24,
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "ethicsAssessment": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Ei missään tapauksessa",
-            "en": "Absolutely not",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "hhrole": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Yhteistyön koordinaattori",
-            "en": "Collaboration Coordnator",
-            "created_at": "2026-10-02T14:16:37.000Z",
-            "updated_at": "2026-10-02T14:16:37.000Z"
-        },
-        "liability": {
-            "id": 1,
-            "code": "option1",
-            "fi": "0-20.000",
-            "en": "0-20.000",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "funding": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kyllä",
-            "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "organization": {
-            "id": 1,
-            "code": "halmstad",
-            "fi": "Halmstadin yliopisto",
-            "en": "Halmstad University",
-            "country_code": "SWE",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "organizationType": {
-            "id": 5,
-            "code": "option5",
-            "fi": "Muu",
-            "en": "Other",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "personalInformation": {
-            "id": 1,
-            "code": "option1",
-            "fi": "Kyllä",
-            "en": "Yes",
-            "createdAt": "2026-10-02T14:16:37.000Z",
-            "updatedAt": "2026-10-02T14:16:37.000Z"
-        },
-        "user": {
-            "id": 1,
-            "username": "User",
-            "email": "user@testing.com",
-            "password_hash": "$2b$10$ZiprhagywjrZUNrz9/RdxOjhJ9Sl4onXYW2/o8joMqPKYhICl6xSC",
-            "role": "user",
-            "created_at": "2026-10-02T14:16:37.000Z",
-            "updated_at": "2026-10-02T14:16:37.000Z"
-        }
+        "reportStatusId": 1,
+        "mainOrganizationId": 387,
+        "created_at": "2026-12-08T15:49:22.000Z",
+        "updated_at": "2026-12-08T17:25:22.000Z"
     },
     "report": {
         "name": "Sample report",
-        "ownername": "Placeholder",
-        "creatorname": "Placeholder",
+        "ownername": "User",
+        "creatorname": "User",
         "collaboration": {
             "title": {
                 "fi": "Yhteistyön kokonaisriskiarvio",
                 "en": "Overall Collaboration Risk Level"
             },
-            "risk": 1,
+            "risk": 3,
             "description": {
-                "fi": "Yhteistyön kokonaisriski on alhainen. Yhteistyössä voi kuitenkin  esiintyä tunnistamattomia riskejä ja nyt arvioitujen asioiden riskitaso saattaa muuttua jatkossa.",
-                "en": "Overall risk rating for the collaboration is low. Collaboration may still include unforeseen risks and risk ratings for currently assessed risks may change in the future."
+                "fi": "Yhteistyön kokonaisriskitaso on merkittävä. Yksityiskohtaisemman riskiarvion toteuttaminen on suositeltavaa. Ryhdy myös toimenpiteisiin tunnistettujen riskien hallitsemiseksi.",
+                "en": "Risk level is high. It is highly recommendable to undertake a more detailed risk assessment, and take action on individual risks indentified here."
             }
         },
         "country": {
@@ -2253,10 +2225,10 @@ Response body:
                     "fi": "Maan riskitaso",
                     "en": "Country Risk Level"
                 },
-                "risk": 1,
+                "risk": 2,
                 "description": {
-                    "fi": "Maan yhteenlaskettu kokonaisriskitaso on matala.",
-                    "en": "The overall risk rating for the selected country is low."
+                    "fi": "Väliaikainen kuvausteksti tasolle 2",
+                    "en": "Placeholder description for rating 2"
                 }
             },
             "corruption": {
@@ -2264,10 +2236,10 @@ Response body:
                     "fi": "Korruptio",
                     "en": "Corruption"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanin sijaintimaassa korruptio ei ole merkittävä riski.",
-                    "en": "Risk for corruption in the collaborator's country of residence is not meaningful."
+                    "fi": "Yhteistyökumppanin sijaintimaassa korruption riski on merkittävä. Ota tämä huomioon yhteistyön suunnittelussa ja toteutuksessa ja varmistu, ettet osallistu korruptioon.",
+                    "en": "The risk of corruption in the partner organization’s country is significant. Take this into account when planning and implementing the collaboration, and ensure that you do not engage in any corrupt practices."
                 }
             },
             "security": {
@@ -2275,10 +2247,10 @@ Response body:
                     "fi": "Turvallisuustaso",
                     "en": "Security Level"
                 },
-                "risk": 1,
+                "risk": 2,
                 "description": {
-                    "fi": "Yhteistyömaahan matkustamiseen ei liity rajoituksia. Varmistu halutessasi tarkemmin tilanteesta ulkoministeriön matkustustiedotteista.",
-                    "en": "There are not restrictions for travel to the collaborating country. You may use the ministry of foreign affairs travel notices to reassess the status."
+                    "fi": "Yhteistyömaahan matkustamiseen liittyy rajoituksia, jotka on syytä ottaa huomioon. Tutki tarkemmat yksityiskohdat ulkoministeriön matkustustiedotteista.",
+                    "en": "Travelling to this country may be restricted. Please review details at the Ministry of Foreign Affairs travel advisory, in Finnish only. "
                 }
             },
             "academicfreedom": {
@@ -2297,10 +2269,10 @@ Response body:
                     "fi": "Poliittinen vakaus",
                     "en": "Political Stability"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee poliittisesti vakaassa maassa.",
-                    "en": "Your collaboration partner is located in a politically stable country."
+                    "fi": "Yhteistyökumppanisi sijaitsee poliittisesti epävakaassa maassa.",
+                    "en": "Your partner organization is located in a politically unstable country."
                 }
             },
             "development": {
@@ -2308,10 +2280,10 @@ Response body:
                     "fi": "Maan kehittyineisyys",
                     "en": "Country Development Level"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee kehittyneessä maassa.",
-                    "en": "Your partner is located in a developed country."
+                    "fi": "Yhteistyökumppanisi sijaitsee vähiten kehittyneessä maassa. Tämä ei itsessään ole välttämättä riski, mutta ota tämä kuitenkin huomioon yhteistyön suunnittelussa ja toteutuksessa",
+                    "en": "Your partner is located in a least developed country. In and by itself, this is not a risk, but you should still take this into account in planning and implementing phases."
                 }
             },
             "gdpr": {
@@ -2319,10 +2291,10 @@ Response body:
                     "fi": "GDPR",
                     "en": "GDPR"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Antamisesi tietojen perusteella yhteistyöhön ei kohdistu  tietousuojamielessä erityisiä vaatimuksia mutta varmistu, että  henkilötietoja ei yhteistyössä tarvitse luovuttaa.",
-                    "en": "Based on the information you have provided, GDPR is not applicable, but please double check, if this really is the case."
+                    "fi": "Henkilötietojen luovuttamista koskee EU:n GDPR-sääntely.",
+                    "en": "The transfer of personal data is subject to the EU’s GDPR regulations."
                 }
             },
             "sanctions": {
@@ -2341,10 +2313,10 @@ Response body:
                     "fi": "Oikeusvalitio",
                     "en": "Rule of Law"
                 },
-                "risk": 1,
+                "risk": 3,
                 "description": {
-                    "fi": "Yhteistyökumppanisi sijaitsee maassa, joka on oikeusvaltio, mikä  tarkoittaa muun muassa, että sopimuksiin liittyvä oikeussuoja on  lähtökohtaisesti vahva. Tämä on kuitenkin vain perusta ja  yhteistyösopimus on joka tapauksessa syytä laatia huolella.",
-                    "en": "Your collaboration partner is located in a country, where rule of law is prevalent and agreements are normally followed and respected. As this is merely the point of departure, it is still necessary to draw up an agreement with appropriate care."
+                    "fi": "Yhteistyökumppanisi sijaitsee maassa, jossa oikeusvaltioperiaate on vakavasti vaarantunut. Varmistu siitä, että yhteistyösopimuksen muotoilut oikeuspaikan ja riidanratkaisumekanismien osalta on mietiitty tarkasti ja konsultoi Haaga-Helian asiantuntijajuristeja.",
+                    "en": "Your partner organization is located in a country where the rule of law is seriously compromised. Ensure that the collaboration agreement’s provisions regarding jurisdiction and dispute resolution mechanisms are carefully considered, and consult the university’s legal experts."
                 }
             }
         },
@@ -2417,13 +2389,17 @@ Response body:
             }
         },
         "organizationname": "Add name here if other is selected for organization",
-        "organizationother": "This message is added to response if option5 is selected for organizationtype",
+        "organizationtypeother": "This message is added to response if option5 is selected for organizationtype",
         "collaborationtypeother": "This message is added to response if option7 is included in collaboration types",
         "additionalinformation": "Additional information about project"
     },
     "choices": {
         "country": "SWE",
-        "organization": "1",
+        "reportstatus": "",
+        "organization": [
+            123,
+            200
+        ],
         "organizationtype": "option5",
         "hhrole": "option1",
         "collaborationtype": [
@@ -2442,16 +2418,26 @@ Response body:
         "dualuse": "option1",
         "ethics": "option1",
         "duration": "option1",
-        "organizationother": "This message is added to response if option5 is selected for organizationtype",
+        "organizationtypeother": "",
         "collaborationtypeother": "This message is added to response if option7 is included in collaboration types",
         "additionalinformation": "Additional information about project",
         "name": "Sample report",
         "fundinghistory": "option1",
-        "fundingsource": "option1",
-        "consortium": "option1",
+        "fundingsource": "option2",
+        "consortium": "option2",
         "organizationname": "Add name here if other is selected for organization",
         "ownerusername": "User",
-        "creatorusername": "User"
+        "creatorusername": "User",
+        "neworganization": [
+            {
+                "name": "Manually added org",
+                "countrycode": "USA"
+            }
+        ],
+        "mainorganization": {
+            "name": "Custom main organization",
+            "countrycode": "SWE"
+        }
     }
 }
 
@@ -3252,27 +3238,47 @@ docker compose -f docker-compose-dbbe.yaml down -v
 
 ## Testing
 
-API tests are written with [Playwright](https://playwright.dev/) (`@playwright/test`) and cover `/login`, `/tokenstatus`, `/tokenstatusadmin`, `/defaultuser` and `/defaultadmin`. Test files live in `tests/api/`.
+API tests are written with [Playwright](https://playwright.dev/) (`@playwright/test`). Test files live in `tests/api/`, shared helpers in `tests/api/helpers/`.
+
+| Test file | Covers |
+|---|---|
+| `login.spec.ts` | `/login` |
+| `tokenStatus.spec.ts`, `tokenStatusAdmin.spec.ts` | `/tokenstatus`, `/tokenstatusadmin` |
+| `defaultUser.spec.ts`, `defaultAdmin.spec.ts` | `/defaultuser`, `/defaultadmin` |
+| `users.spec.ts` | `/users` |
+| `countries.spec.ts` | `/countries` |
+| `organizations.spec.ts` | `/organizations` |
+| `formContent.spec.ts` | `/formcontent`, `/reportstatusoptions` |
+| `reports.spec.ts` | `/calculaterisk`, `/reports`, `/reports/:id/status` |
 
 ### Requirements
 
-- The backend API must be running and reachable (default: `http://localhost:3000`).
-- The database must be running and reachable by the API.
-- The `.env` file must be set up from `.env.example` (see [Environment variables](#environment-variables)), especially `JWT_SECRET`, `DB_*` and `DEFAULT_USER_*` / `DEFAULT_ADMIN_*`.
+* The backend API must be running and reachable (default: `http://localhost:3000`).
+* The database must be running and reachable by the API.
+* The `.env` file must be set up from `.env.example` (see [Environment variables](#environment-variables)), especially `JWT_SECRET`, `DB_*` and `DEFAULT_USER_*` / `DEFAULT_ADMIN_*`.
+* Docker Desktop must be running if you use Docker Compose.
+* Dependencies must be installed. Run `npm install` after pulling new changes.
 
-Start the API and database with Docker Compose:
-
-```
-docker compose -f docker-compose-dbbe.yaml up -d
-```
-
-Or run them locally instead (requires a running MariaDB instance matching the `DB_*` env variables):
+Start the API and database with Docker Compose (`--build` makes sure the API runs your latest code):
 
 ```
+docker compose -f docker-compose-dbbe.yaml up -d --build
+```
+
+Or start only the database with Docker and run the API locally:
+
+```
+docker compose -f docker-compose-dbbe.yaml up -d --wait hh_secur_db_service
 npm run dev
 ```
 
-Test data (the default user and admin) is created or reset automatically before the test run by a Playwright `globalSetup` that calls `/defaultuser` and `/defaultadmin`. No manual seeding is needed.
+`npm run dev` runs the database migrations first. If the migration reports that the database was built from older models and the local data is disposable, rebuild it with `npm run db:reset` (**deletes all local data**).
+
+### Test data
+
+The default user and admin are created or reset before the test run by a Playwright `globalSetup` that calls `/defaultuser` and `/defaultadmin`. Reference data (countries, organizations, form options) is added when the API starts. No manual seeding is needed.
+
+The tests create their own temporary users, countries, organizations and reports, and delete them afterwards. Because they write to the database, run them only against a local or test environment, never against production.
 
 ### Running the tests
 

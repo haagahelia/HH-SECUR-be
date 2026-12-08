@@ -1,3 +1,4 @@
+// Content for verbose risk report
 export const riskResultDescriptions = {
     collaboration: {
         title: {

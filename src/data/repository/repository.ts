@@ -23,6 +23,7 @@ import { AddFundingExchangeRepository } from "./AddFundingExchangeRepository.js"
 import { AddConsortiumRepository } from "./AddConsortiumRepository.js";
 import { AddReportStatusRepository } from "./AddReportStatusRepository.js";
 
+// Combines all defined repositories
 const CombinedRepository = AddReportSnapshotRepository
     (AddReportRepository
         (AddFundingRepository

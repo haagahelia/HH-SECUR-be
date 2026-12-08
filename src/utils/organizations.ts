@@ -1,3 +1,4 @@
+// Organizations data, used by populateDatabaseController to add this data to database
 export const organizations = [
     {
         code: "IAU-028018",

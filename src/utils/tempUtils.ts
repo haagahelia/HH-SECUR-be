@@ -1,3 +1,8 @@
+/*
+Temporary dev phase utils.
+Can be removed once functions are deprecated.
+*/
+
 import bcrypt from "bcrypt";
 import dotenv from "dotenv";
 import repository from "../data/repository/repository.js";

@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import repository from "../data/repository/repository.js";
 
+// Fetch all organizations
 export const getOrganizations = async (req: Request, res: Response) => {
     const organizations = await repository.getOrganizations();
     res.json({
@@ -16,6 +17,7 @@ export const getOrganizations = async (req: Request, res: Response) => {
     });
 }
 
+// Post a new organization
 export const postOrganization = async (req: Request, res: Response) => {
     const { fi, en, countrycode, addedmanually } = req.body;
     if (!fi || !en || !countrycode) {
@@ -45,6 +47,7 @@ export const postOrganization = async (req: Request, res: Response) => {
     });
 }
 
+// Patch a specific organization
 export const patchOrganization = async (req: Request, res: Response) => {
     const idRaw = (req.params.id);
     const id = parseInt(idRaw as string)
@@ -89,6 +92,7 @@ export const patchOrganization = async (req: Request, res: Response) => {
     })
 }
 
+// Delete a specific organization
 export const deleteOrganization = async (req: Request, res: Response) => {
     const idRaw = (req.params.id);
     const id = parseInt(idRaw as string)

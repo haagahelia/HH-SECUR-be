@@ -67,8 +67,8 @@ type ReportChoices = {
     ownerusername: string | null,
     creatorusername: string | null,
     neworganization: Object[] | [],
-    reportstatus: string | null
-
+    reportstatus: string | null,
+    mainorganization: number | Object | null
 }
 
 type ReportChoicesRaw = {
@@ -97,9 +97,11 @@ type ReportChoicesRaw = {
     ownerusername: string | null | undefined,
     creatorusername: string | null | undefined,
     neworganization: any,
-    reportstatus: string | null
+    reportstatus: string | null,
+    mainorganization: number | Object | null | any
 }
 
+// Checks if risk calculation request has the required request fields
 export const parseRiskPayload = async (req: Request, res: Response) => {
     //Add when legacy variations have been removed from frontend: "ownerusername", "creatorusername"
     const requiredFields = ["country", "organizationtype", "hhrole", "collaborationtype", "history", "contract", "funding", "liability", "personalinformation", "dualuse", "ethics", "duration", "consortium"]
@@ -127,6 +129,7 @@ export const parseRiskPayload = async (req: Request, res: Response) => {
     }
 }
 
+// Generates request choices from raw risk calculation request
 export const generateReportChoices = (choices: ReportChoicesRaw) => {
     let organizationIds = choices.organization;
     if (organizationIds) {
@@ -159,11 +162,13 @@ export const generateReportChoices = (choices: ReportChoicesRaw) => {
         ownerusername: choices.ownerusername ? choices.ownerusername : "",
         creatorusername: choices.creatorusername ? choices.creatorusername : "",
         neworganization: choices.neworganization ? choices.neworganization : [],
+        mainorganization: choices.mainorganization ? choices.mainorganization : null
     }
 
     return reportChoices;
 }
 
+// Generates form choices from a report saved to the database
 export const getReportChoicesFromReport = async (id: number): Promise<ReportChoices | null> => {
     const report = await repository.findReportById(id);
     const reportSnapshot = report?.reportSnapshots ? report?.reportSnapshots[0] : null;
@@ -201,7 +206,8 @@ export const getReportChoicesFromReport = async (id: number): Promise<ReportChoi
         organizationtypeother: reportSnapshot?.organizationOther ? reportSnapshot.organizationOther : "",
         collaborationtypeother: reportSnapshot?.collaborationOther ? reportSnapshot.collaborationOther : "",
         additionalinformation: reportSnapshot?.additionalInformation ? reportSnapshot.additionalInformation : "",
-        neworganization: []
+        neworganization: [],
+        mainorganization: report.mainOrganizationId
     }
 
     const reportChoices = generateReportChoices(reportChoicesRaw);
@@ -209,6 +215,7 @@ export const getReportChoicesFromReport = async (id: number): Promise<ReportChoi
     return reportChoices;
 }
 
+// Validates request's collaboration types against database
 export const validateCollaboration = async (res: Response, collaborationRaw: any): Promise<CollaborationType[] | null> => {
     if (!collaborationRaw) {
         res.status(422).json({ message: "Collaboration type codes required" });
@@ -235,6 +242,7 @@ export const validateCollaboration = async (res: Response, collaborationRaw: any
     return collaborationTypes;
 }
 
+// Generates new organizations and saves them to the database
 export const generateNewOrganizations = async (req: Request, res: Response, firstOnly: boolean): Promise<Organization[] | null> => {
     const organizationsRaw = Array.isArray(req.body.neworganization) ? req.body.neworganization : [req.body.neworganization];
     const organizations = [];
@@ -272,6 +280,8 @@ export const generateNewOrganizations = async (req: Request, res: Response, firs
     return organizations;
 }
 
+
+// Validates request's choices against database
 export const validateRiskOptions = async (req: Request, res: Response): Promise<ReportChoiceIds | null> => {
 
     const collaborationHistoryCode = req.body.history;
@@ -487,6 +497,7 @@ export const validateRiskOptions = async (req: Request, res: Response): Promise<
     return reportChoiceIds;
 }
 
+// Calculates risk, does not save it to the database
 export const calculateRisk = async (req: Request, res: Response, reportChoiceIds: ReportChoiceIds) => {
 
     const { country, organization, organizationtype, hhrole, collaborationtype, history, contract, funding, liability, exchange, personalinformation, dualuse, ethics, duration, organizationother, organizationtypeother, collaborationtypeother, additionalinformation, name, fundinghistory, fundingsource, consortium, organizationname, ownername, creatorname, ownerusername, creatorusername } = req.body;
@@ -569,6 +580,7 @@ export const calculateRisk = async (req: Request, res: Response, reportChoiceIds
     return report;
 }
 
+// Generates report with plain language descriptions of results
 export const generateVerboseReport = (risks: ReportRisks) => {
 
     const report = {
@@ -671,6 +683,7 @@ export const generateVerboseReport = (risks: ReportRisks) => {
     return report;
 }
 
+// Generates report risks from a report snapshot saved to the database
 export const getReportRisksFromReportSnapshot = (reportSnapshot: ReportSnapshot) => {
 
     const reportRisks: ReportRisks = {
@@ -706,7 +719,7 @@ export const getReportRisksFromReportSnapshot = (reportSnapshot: ReportSnapshot)
     return reportRisks;
 }
 
-
+// Calculates highest risk organization involved in the collaboration
 const calculateCountryRiskHighest = async (organizationRaw: any, personal: any): Promise<{ countryCode: string, risk: CountryRisk | null }> => {
     const organizations = Array.isArray(organizationRaw) ? organizationRaw : [organizationRaw];
     let riskHighest = null;
@@ -735,6 +748,7 @@ const calculateCountryRiskHighest = async (organizationRaw: any, personal: any):
 
 }
 
+// Counts how many countries are involved in a consortium
 const countConsortiumCountries = async (organizationRaw: any) => {
     //const organizations = Array.isArray(organizationRaw) ? organizationRaw : [organizationRaw]
     const organizations = parseIntArray(organizationRaw)
@@ -758,6 +772,7 @@ const countConsortiumCountries = async (organizationRaw: any) => {
     return countries.length;
 }
 
+// Calculates ccollaboration risks
 const calculateCollaborationRisk = async (countryRisk: CountryRisk, collaborationType: any, duration: any, hhrole: any, contract: any, history: any, consortium: any, organization: any, personal: any): Promise<0 | 1 | 2 | 3> => {
     if (!countryRisk) {
         return 0;
@@ -933,6 +948,7 @@ const calculateCountryRisk = async (countryCode: any, personal: any): Promise<Co
         countryRisk.sanctions = 3;
     }
 
+    // Country's rule of law risk
     if (country.ruleOfLaw >= 0.7) {
         countryRisk.ruleoflaw = 1;
     } else if (country.ruleOfLaw >= 0.45 && country.ruleOfLaw < 0.7) {
@@ -1026,6 +1042,7 @@ const calculateFinancialRisk = (liability: any, funding: any, exchange: any, fun
     return financialRisk;
 }
 
+// Calculates overall financial risk
 const calculateFinancialRiskOverall = (scope: number, exchange: number, funding: any, fundinghistory: any, fundingsource: any): 0 | 1 | 2 | 3 => {
     let additionalRisk = 0;
     let externalFunding = 0;
