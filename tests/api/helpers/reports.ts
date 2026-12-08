@@ -1,3 +1,4 @@
+// Shared helper for the report tests.
 import { APIRequestContext } from "@playwright/test";
 import { bearer } from "./auth";
 

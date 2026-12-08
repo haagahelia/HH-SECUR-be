@@ -1,3 +1,6 @@
+# Files and folders listed here are not sent to Docker when the image is built (COPY . . skips them).
+# This keeps the image small and keeps secrets such as .env out of it.
+
 yarn.lock
 #package-lock.json
 
