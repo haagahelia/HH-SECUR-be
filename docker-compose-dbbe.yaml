@@ -1,45 +1,63 @@
+# Runs the database and the backend API together.
+# Values written as ${NAME} are read from the .env file.
+
+# Project name: Docker uses it as a prefix for the network and volume it creates.
 name: dbbe_project
 
 services:
+  # MariaDB database.
   hh_secur_db_service:
     image: mariadb:12 # OR: e.g. mariadb:latest OR  mariadb:12.2.2-ubi10
     container_name: hh_secur_db_container
+    # Passes the variables in .env into the container.
     env_file: .env
+    # The database and user that MariaDB creates when it starts with an empty volume.
     environment:
       MARIADB_USER: ${DB_USERNAME}
       MARIADB_PASSWORD: ${DB_PASSWORD}
       MARIADB_DATABASE: ${DB_DATABASE}
+    # "port on your computer:port inside the container".
     ports:
       - "${DB_PORT}:3306"
+    # Keeps the data when the container is removed. "docker compose down -v" deletes it.
     volumes:
       - hh_secur_db_data:/var/lib/mysql
+    # Checks that the database is ready to accept connections.
     healthcheck:
       test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
+      interval: 10s # how often to check
+      timeout: 5s # how long one check may take
+      retries: 5 # failed checks in a row before the container is "unhealthy"
+      start_period: 30s # startup time during which failures are not counted
     networks:
       - hh_secur_network
 
+  # Backend API.
   hh_secur_be_service:
     container_name: hh_secur_be_container
+    # Build the image from the Dockerfile in this folder.
     build: .
     env_file: .env
+    # Start only after the database healthcheck has passed.
     depends_on:
       hh_secur_db_service:
         condition: service_healthy
+    # Override the .env values: inside the Docker network the database is reached
+    # by its service name and its internal port.
     environment:
       - DB_HOST=hh_secur_db_service
       - DB_PORT=3306
+    # Makes the API available on your computer at http://localhost:<PORT>.
     ports:
       - "${PORT}:${PORT}"
     networks:
       - hh_secur_network
 
+# Private network that lets the two containers talk to each other.
 networks:
   hh_secur_network:
     driver: bridge
 
+# Named volume where the database files are stored.
 volumes:
   hh_secur_db_data:

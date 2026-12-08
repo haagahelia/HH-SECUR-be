@@ -1,19 +1,25 @@
+// Tests for the data the frontend uses to build the risk assessment form.
 import { test, expect } from "@playwright/test";
 import { bearer, loginDefaults } from "./helpers/auth";
 
+// Form content and report status options.
 test.describe("form content", () => {
     let userToken: string;
 
+    // Log in once and reuse the user token.
     test.beforeAll(async ({ request }) => {
         ({ userToken } = await loginDefaults(request));
     });
 
+    // GET /formcontent: the questions and their answer options.
     test.describe("GET /formcontent", () => {
+        // Without an Authorization header the API must answer 401.
         test("rejects a request without a token", async ({ request }) => {
             const response = await request.get("/formcontent");
             expect(response.status()).toBe(401);
         });
 
+        // Every choice question exists and has options with a code and Finnish and English texts.
         test("returns every question with translated options", async ({ request }) => {
             const response = await request.get("/formcontent", { headers: bearer(userToken) });
             expect(response.status()).toBe(200);
@@ -49,6 +55,7 @@ test.describe("form content", () => {
             expect(form.additionalinformation.type).toBe("TextField");
         });
 
+        // The funding question also has its own three sub-questions with options.
         test("includes the funding sub-questions", async ({ request }) => {
             const form = await (await request.get("/formcontent", { headers: bearer(userToken) })).json();
 
@@ -58,12 +65,15 @@ test.describe("form content", () => {
         });
     });
 
+    // GET /reportstatusoptions: the statuses a report can have.
     test.describe("GET /reportstatusoptions", () => {
+        // Without an Authorization header the API must answer 401.
         test("rejects a request without a token", async ({ request }) => {
             const response = await request.get("/reportstatusoptions");
             expect(response.status()).toBe(401);
         });
 
+        // At least one status is returned, each with a code and both translations.
         test("returns the available report statuses", async ({ request }) => {
             const response = await request.get("/reportstatusoptions", { headers: bearer(userToken) });
             expect(response.status()).toBe(200);

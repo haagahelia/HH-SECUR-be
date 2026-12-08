@@ -3252,27 +3252,47 @@ docker compose -f docker-compose-dbbe.yaml down -v
 
 ## Testing
 
-API tests are written with [Playwright](https://playwright.dev/) (`@playwright/test`) and cover `/login`, `/tokenstatus`, `/tokenstatusadmin`, `/defaultuser` and `/defaultadmin`. Test files live in `tests/api/`.
+API tests are written with [Playwright](https://playwright.dev/) (`@playwright/test`). Test files live in `tests/api/`, shared helpers in `tests/api/helpers/`.
+
+| Test file | Covers |
+|---|---|
+| `login.spec.ts` | `/login` |
+| `tokenStatus.spec.ts`, `tokenStatusAdmin.spec.ts` | `/tokenstatus`, `/tokenstatusadmin` |
+| `defaultUser.spec.ts`, `defaultAdmin.spec.ts` | `/defaultuser`, `/defaultadmin` |
+| `users.spec.ts` | `/users` |
+| `countries.spec.ts` | `/countries` |
+| `organizations.spec.ts` | `/organizations` |
+| `formContent.spec.ts` | `/formcontent`, `/reportstatusoptions` |
+| `reports.spec.ts` | `/calculaterisk`, `/reports`, `/reports/:id/status` |
 
 ### Requirements
 
-- The backend API must be running and reachable (default: `http://localhost:3000`).
-- The database must be running and reachable by the API.
-- The `.env` file must be set up from `.env.example` (see [Environment variables](#environment-variables)), especially `JWT_SECRET`, `DB_*` and `DEFAULT_USER_*` / `DEFAULT_ADMIN_*`.
+* The backend API must be running and reachable (default: `http://localhost:3000`).
+* The database must be running and reachable by the API.
+* The `.env` file must be set up from `.env.example` (see [Environment variables](#environment-variables)), especially `JWT_SECRET`, `DB_*` and `DEFAULT_USER_*` / `DEFAULT_ADMIN_*`.
+* Docker Desktop must be running if you use Docker Compose.
+* Dependencies must be installed. Run `npm install` after pulling new changes.
 
-Start the API and database with Docker Compose:
-
-```
-docker compose -f docker-compose-dbbe.yaml up -d
-```
-
-Or run them locally instead (requires a running MariaDB instance matching the `DB_*` env variables):
+Start the API and database with Docker Compose (`--build` makes sure the API runs your latest code):
 
 ```
+docker compose -f docker-compose-dbbe.yaml up -d --build
+```
+
+Or start only the database with Docker and run the API locally:
+
+```
+docker compose -f docker-compose-dbbe.yaml up -d --wait hh_secur_db_service
 npm run dev
 ```
 
-Test data (the default user and admin) is created or reset automatically before the test run by a Playwright `globalSetup` that calls `/defaultuser` and `/defaultadmin`. No manual seeding is needed.
+`npm run dev` runs the database migrations first. If the migration reports that the database was built from older models and the local data is disposable, rebuild it with `npm run db:reset` (**deletes all local data**).
+
+### Test data
+
+The default user and admin are created or reset before the test run by a Playwright `globalSetup` that calls `/defaultuser` and `/defaultadmin`. Reference data (countries, organizations, form options) is added when the API starts. No manual seeding is needed.
+
+The tests create their own temporary users, countries, organizations and reports, and delete them afterwards. Because they write to the database, run them only against a local or test environment, never against production.
 
 ### Running the tests
 
