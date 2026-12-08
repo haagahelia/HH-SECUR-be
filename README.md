@@ -3100,7 +3100,7 @@ Then fill in your own values.
 
 The database structure is managed with **migrations** ([Sequelize-CLI](https://sequelize.org/docs/v6/other-topics/migrations/)). A migration is a small file in `db/migrations/` that describes one change to the database, so the schema has a reviewed history in git and can be changed without deleting data. Models (`src/data/models/`) describe how the code sees the tables, migrations change the real database, and a schema change updates both.
 
-> **Current status:** the application no longer drops or recreates tables. The schema is created and changed only by migrations, the server stops on start if a migration is pending, and data survives restarts. A shared environment switches over when it first runs this version (Azure dev: the deployment after a push to `dev`), see the checklist in [docs/migrations.md](docs/migrations.md#102-what-the-switch-over-does-phases-4b-and-5). To start over with an empty local database run `npm run db:reset`.
+> **Current status:** the switch to migrations is complete. The application never drops or recreates tables, the schema is created and changed only by migrations, the server stops on start if a migration is pending, and data survives restarts. The migration commands act on whatever database your `.env` points to, so check `DB_HOST` first. To start over with an empty local database run `npm run db:reset`. Known issues are listed in [docs/migrations.md](docs/migrations.md#13-known-issues-and-design-choices).
 
 Setup order for a local environment (full explanation, variations and troubleshooting in [docs/migrations.md](docs/migrations.md#4-setting-up-your-environment)):
 
@@ -3120,7 +3120,7 @@ npm run dev
 | Create a new empty migration | `npm run migrate:new -- name-of-the-change` |
 | Delete and rebuild the local database (local only, deletes all local data) | `npm run db:reset` |
 
-The full guide covers what migrations are, the team rules, how to change the schema, how the baseline was generated and can be regenerated, backups, deployment, troubleshooting and the open decisions: **[docs/migrations.md](docs/migrations.md)**.
+The full guide explains what migrations are, the good practices (**never edit a merged migration, add a new one**), how to change the schema, backups, deployment and troubleshooting, with links to the official documentation: **[docs/migrations.md](docs/migrations.md)**.
 
 ## Default users (Rahti)
 
@@ -3167,9 +3167,9 @@ docker compose -f docker-compose-dbbe.yaml up
 
 Both commands run the same basic sequence:
 
-1. The backend is built from the `Dockerfile` if needed (`npm ci` → `npm run build` → `npm start`).
+1. The backend image is built from the `Dockerfile` if needed (`npm ci` → `npm run build`).
 2. `hh_secur_db_service` (MariaDB) starts, and Compose waits until it is healthy (`healthcheck`).
-3. `hh_secur_be_service` starts once the database is healthy. It connects to the database internally via `hh_secur_db_service`, not `localhost`.
+3. `hh_secur_be_service` starts once the database is healthy. It connects to the database internally via `hh_secur_db_service`, not `localhost`. `npm start` runs the pending migrations first and then the server.
 
 Add `-d` to either command to run in the background:
 
@@ -3192,7 +3192,7 @@ Succsefully connected to database
 API running on 3000
 ```
 
-You should also see `INSERT INTO user` lines for the default user, the default admin and every extra user whose four `EXTRA_USER_n_*` values are set.
+Before these you should see the migration output of `npm run migrate`. On an empty database the seed also logs `INSERT INTO` lines (users, countries, organizations, form options). On later starts the existing rows are found and kept.
 
 ## 5. Testing
 
@@ -3216,7 +3216,7 @@ The full test flow (login, tokens, default users), in short:
 docker compose -f docker-compose-dbbe.yaml down
 ```
 
-The database files persist across restarts in the named volume (`hh_secur_db_data`). Note that the backend still drops and recreates all tables when it starts (see [Database and migrations](#database-and-migrations)), so the *data* in them does not survive a backend restart yet. Add `-v` if you want a clean, empty database:
+The database persists across restarts in the named volume (`hh_secur_db_data`). The backend does not drop or recreate tables, so saved data survives (the seeded reference data is rewritten from the code on each start, see [seed data](docs/migrations.md#9-seed-data-and-migrations)). Add `-v` if you want a clean, empty database:
 
 ```bash
 docker compose -f docker-compose-dbbe.yaml down -v
@@ -3233,7 +3233,7 @@ docker compose -f docker-compose-dbbe.yaml down -v
 * **Only `.env.example` updated:** Compose reads `.env`, not `.env.example`. Copy new variables into your own `.env` as well. For example, extra users are skipped silently if their values are missing from `.env`.
 * **Forgetting `--build` after a code change:** the container starts with the old code and your changes won't show up.
 * **Empty `DB_PASSWORD`:** the MariaDB image then does not create the user at all, and every login fails with `Access denied (using password: NO)`. Set a password and run `down -v`.
-* **Another database already uses port 3306 on your machine** (a Windows service, XAMPP, Homebrew...): `localhost:3306` then reaches *that* server and not the container, and you get `Access denied for user '...'@'localhost'` with the correct password. Set `DB_PORT=3307` in `.env` and run `up -d` again. Details in [docs/migrations.md](docs/migrations.md#45-port-3306-is-already-in-use).
+* **Another database already uses port 3306 on your machine** (a Windows service, XAMPP, Homebrew...): `localhost:3306` then reaches *that* server and not the container, and you get `Access denied for user '...'@'localhost'` with the correct password. Set `DB_PORT=3307` in `.env` and run `up -d` again. Details in [docs/migrations.md](docs/migrations.md#43-port-3306-is-already-in-use).
 
 
 ## Testing
