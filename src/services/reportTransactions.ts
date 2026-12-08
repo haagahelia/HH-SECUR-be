@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { Transaction } from "sequelize";
-import { calculateRisk, parseRiskPayload, validateRiskOptions, validateCollaboration, generateReportChoices } from "../utils/riskCalculation";
+import { calculateRisk, parseRiskPayload, validateRiskOptions, validateCollaboration } from "../utils/riskCalculation";
 import repository from "../data/repository/repository";
 import Consortium from "../data/models/Consortium";
 import { ReportChoiceIds, ReportCreationAttributes } from "../controllers/riskCalculationController";
@@ -121,30 +121,15 @@ export const saveReportTransaction = async (req: Request, res: Response) => {
         }
 
 
-        let mainOrganizationId = null;
-        let mainOrganization;
-        let mainOrganizationChoice = req.body.mainorganization;
+        const mainOrganizationChoice = req.body.mainorganization;
+
+        // If mainorganization field is found in the request, it will be added to report and consortium
         if (mainOrganizationChoice) {
-            if (typeof(mainOrganizationChoice) === 'number') {
-                mainOrganization = await Organization.findByPk(req.body.mainorganization, {transaction})
-                if (mainOrganization) {
-                    mainOrganizationId = mainOrganization.id
-                }
-            } else if (req.body.mainorganization.name && req.body.mainorganiation.countrycode) {
-                const organization = {
-                    code: null,
-                    fi: req.body.mainorganization.name,
-                    en: req.body.mainorganization.name,
-                    country_code: req.body.mainorganiation.countrycode,
-                    added_manually: true
-                }
-                mainOrganization = await repository.createOrganizationTransaction(organization, transaction);
-                mainOrganizationId = mainOrganization.id;
-            }
+            const mainOrganization = await generateMainOrganizationTransaction(req.body.mainorganization, consortium, transaction)
+            report.set({ mainOrganizationId: mainOrganization?.id })
+            await report.save({ transaction });
         }
 
-        report.set({mainOrganizationId: mainOrganizationId})
-        report.save({transaction});
 
         const reportSnapshot = {
             reportId: reportId,
@@ -317,30 +302,15 @@ export const patchReportTransaction = async (req: Request, res: Response) => {
             }
         }
 
-        let mainOrganizationId = report.mainOrganizationId;
-        let mainOrganization;
-        let mainOrganizationChoice = req.body.mainorganization;
-        if (mainOrganizationChoice) {
-            if (typeof(mainOrganizationChoice) === 'number') {
-                mainOrganization = await Organization.findByPk(mainOrganizationChoice, {transaction})
-                if (mainOrganization) {
-                    mainOrganizationId = mainOrganization.id
-                }
-            } else if (mainOrganizationChoice.name && mainOrganizationChoice.countrycode) {
-                const organization = {
-                    code: null,
-                    fi: mainOrganizationChoice.name,
-                    en: mainOrganizationChoice.name,
-                    country_code: mainOrganizationChoice.countrycode,
-                    added_manually: true
-                }
-                mainOrganization = await repository.createOrganizationTransaction(organization, transaction);
-                mainOrganizationId = mainOrganization.id;
-            }
-        }
 
-        report.set({mainOrganizationId: mainOrganizationId})
-        report.save({transaction});
+        const mainOrganizationChoice = req.body.mainorganization;
+
+        // If mainorganization field is found in the request, it will be added to report and consortium
+        if (mainOrganizationChoice) {
+            const mainOrganization = await generateMainOrganizationTransaction(req.body.mainorganization, consortium, transaction)
+            report.set({ mainOrganizationId: mainOrganization?.id })
+            await report.save({ transaction });
+        }
 
         const reportSnapshot = {
             reportId: reportId,
@@ -386,7 +356,7 @@ export const patchReportTransaction = async (req: Request, res: Response) => {
 export const generateConsortiumTransaction = async (req: Request, choiceIds: ReportChoiceIds, consortiumId: number | null, transaction: Transaction) => {
 
     const consortium = consortiumId ? await repository.getConsortium(consortiumId) : await Consortium.create({ consortiumTypeId: choiceIds.consortiumTypeId }, { transaction })
-    let organization = await Organization.findByPk(choiceIds.organizationIds[0], {transaction})
+    let organization = await Organization.findByPk(choiceIds.organizationIds[0], { transaction })
     if (!organization) {
         throw new Error(`Id ${choiceIds.organizationIds[0]} invalid for organization`)
     }
@@ -408,6 +378,28 @@ export const generateConsortiumTransaction = async (req: Request, choiceIds: Rep
 
     return consortium ? consortium : null;
 
+}
+
+//Transaction for generating a single new organization
+export const generateMainOrganizationTransaction = async (organizationRequest: any, consortium: Consortium, transaction: Transaction) => {
+    let organization = null;
+
+    if (typeof (organizationRequest) === 'number') {
+        organization = await Organization.findByPk(organizationRequest, { transaction })
+    } else if (organizationRequest.name && organizationRequest.countrycode) {
+        const newOrganization = {
+            code: null,
+            fi: organizationRequest.name,
+            en: organizationRequest.name,
+            country_code: organizationRequest.countrycode,
+            added_manually: true
+        }
+        organization = await repository.createOrganizationTransaction(newOrganization, transaction);
+        await consortium.$add("organizations", organization, { transaction });
+    }
+
+    //throw new Error(`${JSON.stringify(organization)}`)
+    return organization;
 }
 
 // Transaction for organization generation, reverted if any errors are thrown
@@ -465,9 +457,9 @@ export const deleteReportByIdTransaction = async (req: Request) => {
             } else {
                 const funding = report.funding;
                 const consortium = report.consortium;
-                await report.destroy({transaction});
-                await funding?.destroy({transaction});
-                await consortium?.destroy({transaction});
+                await report.destroy({ transaction });
+                await funding?.destroy({ transaction });
+                await consortium?.destroy({ transaction });
                 await repository.deleteUnattachedCustomOrganizationsTransaction(transaction);
             }
         }
