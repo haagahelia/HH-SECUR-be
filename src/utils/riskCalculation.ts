@@ -1,6 +1,3 @@
-/*
-Helper functions related to risk calculation.
-*/
 import { Request, Response } from "express";
 import { riskResultDescriptions } from "./riskResultDescriptions";
 import repository from "../data/repository/repository";
@@ -70,8 +67,8 @@ type ReportChoices = {
     ownerusername: string | null,
     creatorusername: string | null,
     neworganization: Object[] | [],
-    reportstatus: string | null
-
+    reportstatus: string | null,
+    mainorganization: number | Object | null
 }
 
 type ReportChoicesRaw = {
@@ -100,7 +97,8 @@ type ReportChoicesRaw = {
     ownerusername: string | null | undefined,
     creatorusername: string | null | undefined,
     neworganization: any,
-    reportstatus: string | null
+    reportstatus: string | null,
+    mainorganization: number | Object | null | any
 }
 
 // Checks if risk calculation request has the required request fields
@@ -164,6 +162,7 @@ export const generateReportChoices = (choices: ReportChoicesRaw) => {
         ownerusername: choices.ownerusername ? choices.ownerusername : "",
         creatorusername: choices.creatorusername ? choices.creatorusername : "",
         neworganization: choices.neworganization ? choices.neworganization : [],
+        mainorganization: choices.mainorganization ? choices.mainorganization : null
     }
 
     return reportChoices;
@@ -207,7 +206,8 @@ export const getReportChoicesFromReport = async (id: number): Promise<ReportChoi
         organizationtypeother: reportSnapshot?.organizationOther ? reportSnapshot.organizationOther : "",
         collaborationtypeother: reportSnapshot?.collaborationOther ? reportSnapshot.collaborationOther : "",
         additionalinformation: reportSnapshot?.additionalInformation ? reportSnapshot.additionalInformation : "",
-        neworganization: []
+        neworganization: [],
+        mainorganization: report.mainOrganizationId
     }
 
     const reportChoices = generateReportChoices(reportChoicesRaw);

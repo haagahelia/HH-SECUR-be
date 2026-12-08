@@ -46,11 +46,12 @@ export function AddReportRepository<TBase extends Constructor<BaseRepository>>(
             organizationTypeId: number,
             personalInformationId: number,
             userId: number,
-            reportStatusId: number
+            reportStatusId: number,
+            mainOrganizationId: number | null
         }, transaction: Transaction
 
         ) {
-            return await Report.create(reportAttributes);
+            return await Report.create(reportAttributes, {transaction});
         }
 
         async getReports() {
@@ -73,6 +74,9 @@ export function AddReportRepository<TBase extends Constructor<BaseRepository>>(
                     { model: ReportSnapshot },
                     { model: CollaborationHistory },
                     { model: CollaborationType },
+                    {
+                        model: Organization
+                    },
                     {
                         model: Consortium,
                         include: [
