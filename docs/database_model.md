@@ -92,7 +92,8 @@ A change to a table is always a change to the model **and** a new migration, in 
 |	country_id					|	Integer	|	Null		|	Foreign key											|
 |	liability_id				|	Integer	|	Null		|	Foreign key											|
 |	status_id					|	Integer	|	Null		|	Foreign key											|
-|	name						|	Integer	|	Null		|	Foreign key											|
+|	main_organization_id		|	Integer	|	Null		|	Foreign key											|
+|	name						|	String	|	Not Null	|	Projects name										|
 |	created_at					|	Date	|	Not null	|	Creation timestamp									|
 |	updated_at					|	Date	|	Not null	|	Update timestamp									|
 
