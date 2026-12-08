@@ -4,9 +4,9 @@ Database serves two main functions. First is to provide data needed for risk cal
 
 ## How the schema is managed
 
-The models in `src/data/models/` describe the tables for the code. The actual database structure is created and changed by **migrations** in `db/migrations/`, see [migrations.md](migrations.md). `db/baseline.sql` contains the exact SQL of all 24 tables (columns, types, keys and indexes) as they were when migrations were introduced, so it is the quickest place to look up real column names. Tables and columns added after that (`report_status` and `report.report_status_id`, see `db/migrations/*-add-report-status.js`; `report.main_organization_id`, see `db/migrations/*-add-report-main-organization.js`) are in their own migrations. Note that the timestamp columns are not named consistently: most tables use `createdAt` / `updatedAt`, and `funding`, `report`, `report_snapshot` and `user` use `created_at` / `updated_at`.
+The models in `src/data/models/` describe the tables for the code. The actual database structure is created and changed by **migrations** in `db/migrations/`, see [migrations.md](migrations.md). This document describes the schema **after these migrations**: the baseline, `add-report-status`, `ensure-utf8mb4` and `add-report-main-organization` (25 tables, plus `SequelizeMeta` where the migration tool records what has run). `db/baseline.sql` holds only the first 24 tables as they were when migrations were introduced, so it does not show `report_status`, `report.report_status_id` or `report.main_organization_id`.
 
-A change to a table is always a change to the model **and** a new migration, in the same pull request. Update this file when tables are added or removed.
+A change to a table is always a change to the model **and** a new migration, in the same pull request. Update this file when tables or columns are added, changed or removed.
 
 ## Table explanations
 
@@ -40,6 +40,8 @@ A change to a table is always a change to the model **and** a new migration, in 
 
     - organization: Partnership organization, World Higher Education Database used as source for known organizations
 
+    - organization_type: Type of the partner organization (university, research institute, company, NGO, other)
+
     - country: Country involved in collaboration with scraped data used for risk factors
 
     - dual_use: Likelihood of use of collaboration resources for military purposes
@@ -68,220 +70,254 @@ A change to a table is always a change to the model **and** a new migration, in 
 
 ## Relational model
 
-![HH-SECUR-i relational model](files/HH-SECUR-i_relational_model.png)
+```mermaid
+erDiagram
+    user |o--o{ report : "user_id"
+    country |o--o{ report : "country_id"
+    consortium |o--o{ report : "consortium_id"
+    funding |o--o{ report : "funding_id"
+    organization |o--o{ report : "main_organization_id"
+    report_status |o--o{ report : "report_status_id"
+    organization_type |o--o{ report : "organization_type_id"
+    hh_role |o--o{ report : "hhrole_id"
+    duration |o--o{ report : "duration_id"
+    contract_info |o--o{ report : "contract_info_id"
+    collaboration_history |o--o{ report : "collaboration_history_id"
+    ethics_assessment |o--o{ report : "ethics_assessment_id"
+    dual_use |o--o{ report : "dual_use_id"
+    personal_information |o--o{ report : "personal_information_id"
+    liability |o--o{ report : "liability_id"
+    report ||--o{ report_snapshot : "report_id"
+    report ||--o{ report_collaboration_type : "report_id"
+    collaboration_type ||--o{ report_collaboration_type : "collaboration_type_id"
+    consortium_type |o--o{ consortium : "consortium_type_id"
+    consortium ||--o{ consortium_organization : "consortium_id"
+    organization ||--o{ consortium_organization : "organization_id"
+    country |o--o{ organization : "country_id"
+    funding_option ||--o{ funding : "funding_option_id"
+    funding_source |o--o{ funding : "funding_source_id"
+    funding_history |o--o{ funding : "funding_history_id"
+    funding_exchange |o--o{ funding : "funding_exchange_id"
+```
+
+The files `files/HH-SECUR-i_relational_model.png` and `.drawio` are an older version of this diagram. They are **outdated** and are not updated with the migrations.
+
+## What happens on delete
+
+| When this is deleted | Effect |
+|---|---|
+| `report` | Its `report_snapshot` and `report_collaboration_type` rows are deleted with it |
+| `consortium` or `organization` | The `consortium_organization` rows are deleted with it |
+| `collaboration_type` | The `report_collaboration_type` rows are deleted with it |
+| `funding_option` | Refused while a `funding` row uses it |
+| Any other referenced row | The referring column is set to `NULL` |
 
 ## Expanded table description
 
-|	Table						|	Description		|				|												|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	Column						|	Data type		|	Null values	|	Additional information						|
+Timestamp columns are named `createdAt` / `updatedAt` in most tables and `created_at` / `updated_at` in `funding`, `report`, `report_snapshot` and `user`.
 
-|	report						|	Risk report with relations to form choices	|	|								|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id							|	Integer	|	Not null	|	Primary Key											|
-|	collaboration_history_id	|	Integer	|	Null		|	Foreign key											|
-|	consortium_id				|	Integer	|	Null		|	Foreign key											|
-|	user_id						|	Integer	|	Null		|	Foreign key											|
-|	hhrole_id					|	Integer	|	Null		|	Foreign key											|
-|	funding_id					|	Integer	|	Null		|	Foreign key											|
-|	duration_id					|	Integer	|	Null		|	Foreign key											|
-|	ethics_assessment_id		|	Integer	|	Null		|	Foreign key											|
-|	dual_use_id					|	Integer	|	Null		|	Foreign key											|
-|	personaldata_id				|	Integer	|	Null		|	Foreign key											|
-|	contract_info_id			|	Integer	|	Null		|	Foreign key											|
-|	country_id					|	Integer	|	Null		|	Foreign key											|
-|	liability_id				|	Integer	|	Null		|	Foreign key											|
-|	status_id					|	Integer	|	Null		|	Foreign key											|
-|	main_organization_id		|	Integer	|	Null		|	Foreign key											|
-|	name						|	String	|	Not Null	|	Projects name										|
-|	created_at					|	Date	|	Not null	|	Creation timestamp									|
-|	updated_at					|	Date	|	Not null	|	Update timestamp									|
+### report
 
+A saved risk report and its form choices.
 
-|	report_snapshot				|	Snapshot of report status.	|	|									|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key																	|
-|	report_id	|	Integer	|	Not null	|	Foreign key															|
-|	name	|	String	|	Not null	|	Report's name														|
-|	owner_username	|	String	|	Not null	|	Username of report owner.								|
-|	creator_username	|	String	|	Not null	|	Username of report creator.							|
-|	organization_name	|	String	|	Not null	|	Name of main partnership organization.									|
-|	additional_information	|	String	|	Not null	|	Additional information about the project.								|
-|	collaboration	|	Number	|	Not null	|	Overall risk rating of collaboration.								|
-|	country_overall	|	Number	|	Not null	|	Overall risk rating of destination country.										|
-|	country_corruption	|	Number	|	Not null	|	Corruption risk rating for country.								|
-|	country_security	|	Number	|	Not null	|	Security risk rating for country.								|
-|	country_academic_freedom	|	Number	|	Not null	|	Academic freedom risk rating for country.			|
-|	country_political_stability	|	Number	|	Not null	|	Political stability risk rating for country.				|
-|	country_development	|	Number	|	Not null	|	Development risk rating for country.						|
-|	country_gdpr	|	Number	|	Not null	|	GDPR compliancy risk rating for country.											|
-|	country_sanctions	|	Number	|	Not null	|	EU sanctions risk rating for country.								|
-|	country_rule_of_law	|	Number	|	Not null	|	Rule-of-law risk rating for country.					|
-|	financial_overall	|	Number	|	Not null	|	Overall financial risk rating.						|
-|	financial_exchange	|	Number	|	Not null	|	Financial risk rating for currency exchange.			|
-|	financial_scope	|	Number	|	Not null	|	Financial risk for scope of own liability.			|
-|	dual_use	|	Number	|	Not null	|	Risk rating for potential military use of information or material.					|
-|	ethics	|	Number	|	Not null	|	Risk of ethical violations.										|
-|	created_at	|	Date	|	Not null	|	Creation timestamp														|
-|	updated_at	|	Date	|	Not null	|	Update timestamp												|
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| name | varchar(255) | No | Project name, unique |
+| collaboration_history_id | bigint | Yes | Foreign key to `collaboration_history` |
+| consortium_id | bigint | Yes | Foreign key to `consortium` |
+| contract_info_id | bigint | Yes | Foreign key to `contract_info` |
+| country_id | bigint | Yes | Foreign key to `country` |
+| dual_use_id | bigint | Yes | Foreign key to `dual_use` |
+| duration_id | bigint | Yes | Foreign key to `duration` |
+| ethics_assessment_id | bigint | Yes | Foreign key to `ethics_assessment` |
+| hhrole_id | bigint | Yes | Foreign key to `hh_role` |
+| liability_id | bigint | Yes | Foreign key to `liability` |
+| funding_id | bigint | Yes | Foreign key to `funding` |
+| organization_type_id | bigint | Yes | Foreign key to `organization_type` |
+| personal_information_id | bigint | Yes | Foreign key to `personal_information` |
+| user_id | bigint | Yes | Foreign key to `user`, the report owner |
+| report_status_id | bigint | Yes | Foreign key to `report_status`. Added by `add-report-status`, empty on reports older than it |
+| main_organization_id | bigint | Yes | Foreign key to `organization`, the main partner. Added by `add-report-main-organization` |
+| created_at | datetime | No | Creation time |
+| updated_at | datetime | No | Last update time |
 
-|	funding	|	Funding for a specific project.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key																|
-|	funding_option_id	|	Integer	|	Not null	|	Foreign key												|
-|	funding_source_id	|	Integer	|	Not null	|	Foreign key												|
-|	funding_exchange_id	|	Integer	|	Not null	|	Foreign key												|
-|	created_at	|	Date	|	Not null	|	Creation timestamp														|
-|	updated_at	|	Date	|	Not null	|	Update timestamp												|
+### report_snapshot
 
-|	funding_exchange	|	Currency used for funding.	|	|													|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key																|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.										|
-|	name_fi	|	String	|	Not null	|	Finnish localization.											|
-|	name_en	|	String	|	Not null	|	English localization.											|
+The calculated results of a report. The code keeps one per report (the database does not enforce it). The risk columns hold 0 to 3, where 0 means invalid or missing; the range is checked by the model, not the database.
 
-|	funding_source	|	Source of outside funding.	|	|														|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.										|
-|	name_fi	|	String	|	Not null	|	Finnish localization.											|
-|	name_en	|	String	|	Not null	|	English localization.											|
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| report_id | bigint | No | Foreign key to `report` |
+| name | varchar(255) | No | Report name at the time of saving |
+| owner_username | varchar(255) | No | Owner username sent in the request |
+| creator_username | varchar(255) | No | Creator username sent in the request, used to decide who may edit the report |
+| organization_name | varchar(255) | No | Free-text organization name (legacy field, usually empty) |
+| additional_information | varchar(255) | No | Free text, at most 255 characters |
+| organization_other | varchar(255) | No | Description when the organization type is "other" |
+| collaboration_other | varchar(255) | No | Description when the collaboration type is "other" |
+| collaboration | int | No | Overall collaboration risk |
+| country_overall | int | No | Overall country risk |
+| country_corruption | int | No | Corruption risk |
+| country_security | int | No | Security risk |
+| country_academic_freedom | int | No | Academic freedom risk |
+| country_political_stability | int | No | Political stability risk |
+| country_development | int | No | Development risk |
+| country_gdpr | int | No | GDPR risk |
+| country_sanctions | int | No | Sanctions risk |
+| country_rule_of_law | int | No | Rule of law risk |
+| organization | int | No | Organization risk |
+| financial_overall | int | No | Overall financial risk |
+| financial_exchange | int | No | Currency exchange risk |
+| financial_scope | int | No | Risk from the size of the own liability |
+| dual_use | int | No | Dual use (military use) risk |
+| ethics | int | No | Ethical risk |
+| created_at | datetime | No | Creation time |
+| updated_at | datetime | No | Last update time |
 
-|	funding_option	|	Options related to outside funding.	|	|									|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.										|
-|	name_fi	|	String	|	Not null	|	Finnish localization.											|
-|	name_en	|	String	|	Not null	|	English localization.											|
+### user
 
-|	funding_history	|	History with outside funding source.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+A user of the system.
 
-|	liability	|	Own financial liability.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| username | varchar(255) | No | Unique |
+| email | varchar(255) | No | Unique |
+| password_hash | varchar(255) | No | bcrypt hash |
+| role | varchar(255) | No | `user` or `admin` |
+| created_at | datetime | No | Creation time |
+| updated_at | datetime | No | Last update time |
 
-|	user	|	User of the system.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	email	|	String	|	Not null	|	Email address of user.	|
-|	password_hash	|	String	|	Not null	|	User's hashed password.	|
-|	role	|	String	|	Not null	|	User's role in system.	|
-|	created_at	|	Date	|	Not null	|	Creation timestamp														|
-|	updated_at	|	Date	|	Not null	|	Update timestamp												|
+### country
 
-|	hh_role	|	Haaga-Helia's role in the collaboration	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+A destination country and its risk indicators. `code`, `name_fi` and `name_en` are each unique.
 
-|	duration	|	Duration of the collaboration.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
-|	lower_limit	|	Number	|	Null	|	Keston alaraja kuukausissa.	|
-|	upper_limit	|	Number	|	Null	|	Keston yläraja kuukausissa.	|
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| code | varchar(255) | No | 3-letter country code |
+| name_fi | varchar(255) | No | Finnish name |
+| name_en | varchar(255) | No | English name |
+| data_year | int | No | Year of the source data |
+| corruption | decimal(5,2) | No | Corruption indicator |
+| security | int | No | Security level |
+| political_stability | decimal(4,2) | No | Political stability indicator, at most 99.99 |
+| academic_freedom | decimal(4,3) | No | Academic freedom indicator |
+| development | int | No | Development rank |
+| gdpr | int | No | GDPR level |
+| sanctions | int | No | Sanctions level |
+| rule_of_law | decimal(9,8) | No | Rule of law indicator |
+| createdAt | datetime | No | Creation time |
+| updatedAt | datetime | No | Last update time |
 
-|	contract_info	|	Status of written contract.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+### organization
 
-|	report_collaboration_type	|	Intermediate table for many-to-many relations between report and collaboration_type|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	report_id	|	Integer	|	Not null	|	Foreign key	|
-|	collaboration_type_id	|	Integer	|	Not null	|	Foreign key	|
+A partner organization. A name (Finnish and English separately) is unique within a country.
 
-|	collaboration_type	|	Types of collaboration	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| country_id | bigint | Yes | Foreign key to `country` |
+| code | varchar(255) | Yes | Unique identifier of seeded organizations |
+| name_fi | varchar(255) | No | Finnish name |
+| name_en | varchar(255) | No | English name |
+| country_code | varchar(255) | No | 3-letter country code |
+| added_manually | tinyint(1) | No | True for organizations added by users |
+| createdAt | datetime | No | Creation time |
+| updatedAt | datetime | No | Last update time |
 
-|	collaboration_history	|	History of collaboration.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+### consortium
 
-|	ethics_assessment	|	Assessment of potential for ethics violiations in collaboration.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+The consortium of one report.
 
-|	dual_use	|	Assessment of potential for military of knowledge or material	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| consortium_type_id | bigint | Yes | Foreign key to `consortium_type` |
+| createdAt | datetime | No | Creation time |
+| updatedAt | datetime | No | Last update time |
 
-|	personal_information	|	Transfer of personal information to collaborating countries.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+### consortium_organization
 
-|	consortium	|	Consortium for a specific project.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	consortium_type_id	|	Integer	|	Not null	|	Foreign key	|
+Organizations in a consortium (many-to-many). The pair is unique.
 
-|	consortium_type	|	Consortium type regarding number of partisipants.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	Code identifier used by front-end.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| consortium_id | bigint | No | Foreign key to `consortium` |
+| organization_id | bigint | No | Foreign key to `organization` |
+| createdAt | datetime | No | Creation time |
+| updatedAt | datetime | No | Last update time |
 
-|	consortium_organization	|	Intermediate table for many-to-many relations between consortium and organization	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	consortium_id	|	Integer	|	Not null	|	Foreign key	|
-|	organization_id	|	Integer	|	Not null	|	Foreign key	|
+### report_collaboration_type
 
-|	organization	|	Partnership organization.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	country_id	|	Integer	|	Null	|	Foreign key 	|
-|	code	|	String	|	Null	|	Yksilöivä koodi organisaatiolle.	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
-|	country_code	|	String	|	Not null	|	Organisaation maan koodi.	|
-|	added_manually	|	Totuusarvo	|	Not null	|	Onko organisaatio lisätty manuaalisesti.	|
+Collaboration types chosen for a report (many-to-many). The pair is unique.
 
-|	country	|	Destination country and its risk ratings.	|	|																	|
-| ------------------------------|-------------------|---------------|---------------------------------------------- |
-|	id	|	Integer	|	Not null	|	Primary Key	|
-|	code	|	String	|	Not null	|	3 letter country code	|
-|	name_fi	|	String	|	Not null	|	Finnish localization.	|
-|	name_en	|	String	|	Not null	|	English localization.	|
-|	data_year	|	Integer	|	Not null	|	Year for source data.	|
-|	corruption	|	Number	|	Not null	|	Corruption risk indicator	|
-|	security	|	Number	|	Not null	|	Security risk indicator	|
-|	political_stability	|	Number	|	Not null	|	Political stability risk indicator.	|
-|	academic_freedom	|	Number	|	Not null	|	Academic freedom risk indicator.	|
-|	development	|	Number	|	Not null	|	Development risk indicator.	|
-|	gdpr	|	Number	|	Not null	|	GDPR complient data handling risk indicator.	|
-|	sanctions	|	Number	|	Not null	|	EU sanctions risk indicator.	|
-|	rule_of_law	|	Number	|	Not null	|	Rule-of-law risk indicator. |
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| report_id | bigint | No | Foreign key to `report` |
+| collaboration_type_id | bigint | No | Foreign key to `collaboration_type` |
+| createdAt | datetime | No | Creation time |
+| updatedAt | datetime | No | Last update time |
+
+### funding
+
+The funding choices of one report.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| funding_option_id | bigint | No | Foreign key to `funding_option` |
+| funding_source_id | bigint | Yes | Foreign key to `funding_source` |
+| funding_history_id | bigint | Yes | Foreign key to `funding_history` |
+| funding_exchange_id | bigint | Yes | Foreign key to `funding_exchange` |
+| created_at | datetime | No | Creation time |
+| updated_at | datetime | No | Last update time |
+
+### duration
+
+Duration choices of the form.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| code | varchar(255) | No | Used by the front end, unique |
+| name_fi | varchar(255) | No | Finnish text |
+| name_en | varchar(255) | No | English text |
+| lowerlimit | bigint | Yes | Lower limit in months |
+| upperlimit | bigint | Yes | Upper limit in months |
+| createdAt | datetime | No | Creation time |
+| updatedAt | datetime | No | Last update time |
+
+### Option tables
+
+Form choices and report statuses. All have the same columns. Their rows come from the seed, not from migrations.
+
+Tables: `collaboration_history`, `collaboration_type`, `consortium_type`, `contract_info`, `dual_use`, `ethics_assessment`, `hh_role`, `liability`, `organization_type`, `personal_information`, `report_status`
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| code | varchar(255) | No | Used by the front end, unique |
+| name_fi | varchar(255) | No | Finnish text |
+| name_en | varchar(255) | No | English text |
+| createdAt | datetime | No | Creation time |
+| updatedAt | datetime | No | Last update time |
+
+### Funding option tables
+
+The same columns, but `name_fi` and `name_en` are also unique.
+
+Tables: `funding_exchange`, `funding_history`, `funding_option`, `funding_source`
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | bigint | No | Primary key |
+| code | varchar(255) | No | Used by the front end, unique |
+| name_fi | varchar(255) | No | Finnish text |
+| name_en | varchar(255) | No | English text |
+| createdAt | datetime | No | Creation time |
+| updatedAt | datetime | No | Last update time |
